@@ -1,0 +1,91 @@
+model Booking {
+  id               String        @id @default(uuid())
+  bookingCode      String        @unique
+  customerId       String?
+  walkInName       String?
+  walkInPhone      String?
+  createdByStaffId String?
+  voucherId        String?
+  source           BookingSource @default(ONLINE)
+  status           BookingStatus @default(LOCKED)
+  lockExpiresAt    DateTime?
+  facilitySubtotal Int           @default(0)
+  discountAmount   Int           @default(0)
+  pointsRedeemed   Int           @default(0)
+  depositRequired  Int           @default(0)
+  addonSubtotal    Int           @default(0)
+  totalAmount      Int           @default(0)
+  cancelledAt      DateTime?
+  cancelReason     String?
+  checkedInAt      DateTime?
+  checkedOutAt     DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  customer          User?              @relation("CustomerBookings", fields: [customerId], references: [id])
+  createdByStaff    User?              @relation("StaffCreatedBookings", fields: [createdByStaffId], references: [id])
+  voucher           PromotionVoucher?  @relation(fields: [voucherId], references: [id])
+  slots             BookingSlot[]
+  payments          Payment[]
+  addonItems        BookingAddonItem[]
+  invoice           Invoice?
+  pointTransactions PointTransaction[]
+
+  @@index([customerId, status])
+  @@index([status, lockExpiresAt])
+}
+
+model BookingSlot {
+  id          String   @id @default(uuid())
+  bookingId   String
+  facilityId  String
+  bookingDate DateTime @db.Date
+  startTime   String
+  endTime     String
+  quantity    Int      @default(1)
+  unitPrice   Int
+
+  booking  Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  facility Facility @relation(fields: [facilityId], references: [id])
+
+  @@index([facilityId, bookingDate, startTime, endTime])
+}
+
+model Payment {
+  id            String        @id @default(uuid())
+  bookingId     String
+  type          PaymentType
+  method        PaymentMethod
+  status        PaymentStatus @default(PENDING)
+  amount        Int
+  orderCode     BigInt?       @unique
+  paymentLinkId String?
+  qrCode        String?
+  checkoutUrl   String?
+  reference     String?
+  expiresAt     DateTime?
+  failureReason String?
+  paidAt        DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId, type])
+  @@index([status, expiresAt])
+}
+
+model Invoice {
+  id            String   @id @default(uuid())
+  invoiceNumber String   @unique
+  bookingId     String   @unique
+  facilityTotal Int
+  addonTotal    Int
+  discountTotal Int
+  depositPaid   Int
+  finalPaid     Int
+  grandTotal    Int
+  issuedAt      DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+}

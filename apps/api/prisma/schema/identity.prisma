@@ -1,0 +1,22 @@
+model User {
+  id               String     @id @default(uuid())
+  fullName         String
+  email            String     @unique
+  phone            String     @unique
+  passwordHash     String
+  role             UserRole   @default(MEMBER)
+  status           UserStatus @default(ACTIVE)
+  preferredSport   String?
+  loyaltyPoints    Int        @default(0)
+  membershipTierId String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  membershipTier          MembershipTier?          @relation(fields: [membershipTierId], references: [id])
+  bookings                Booking[]                @relation("CustomerBookings")
+  createdWalkInBookings   Booking[]                @relation("StaffCreatedBookings")
+  pointTransactions       PointTransaction[]
+  tournamentRegistrations TournamentRegistration[]
+
+  @@index([role, status])
+}

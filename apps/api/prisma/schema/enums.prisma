@@ -1,0 +1,91 @@
+enum UserRole {
+  MEMBER
+  STAFF
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  LOCKED
+}
+
+enum BookingUnit {
+  COURT
+  LANE_SESSION
+}
+
+enum FacilityStatus {
+  AVAILABLE
+  MAINTENANCE
+  INACTIVE
+}
+
+enum DayType {
+  WEEKDAY
+  WEEKEND
+}
+
+enum TimeSlotTier {
+  REGULAR
+  PEAK
+}
+
+enum BookingStatus {
+  LOCKED
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum BookingSource {
+  ONLINE
+  WALK_IN
+}
+
+enum PaymentType {
+  DEPOSIT
+  FINAL_SETTLEMENT
+  REFUND
+}
+
+enum PaymentMethod {
+  PAYOS_QR
+  BANK_TRANSFER
+  CASH
+  CARD
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  CANCELLED
+  EXPIRED
+  FAILED
+  REFUNDED
+}
+
+enum SlotBlockReason {
+  MAINTENANCE
+  TOURNAMENT
+}
+
+enum TournamentStatus {
+  UPCOMING
+  OPEN_REGISTRATION
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+enum PointTxType {
+  EARN
+  REDEEM
+  ADJUST
+}

@@ -1,0 +1,70 @@
+model SportCategory {
+  id          String      @id @default(uuid())
+  name        String      @unique
+  slug        String      @unique
+  bookingUnit BookingUnit @default(COURT)
+  description String?
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  facilities   Facility[]
+  pricingRules PricingRule[]
+  tournaments  Tournament[]
+}
+
+model Facility {
+  id          String         @id @default(uuid())
+  sportId     String
+  name        String
+  code        String         @unique
+  tier        String         @default("Standard")
+  maxCapacity Int            @default(1)
+  openTime    String         @default("06:00")
+  closeTime   String         @default("22:00")
+  status      FacilityStatus @default(AVAILABLE)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  sport          SportCategory   @relation(fields: [sportId], references: [id])
+  bookingSlots   BookingSlot[]
+  facilityBlocks FacilityBlock[]
+
+  @@index([sportId, status])
+}
+
+model PricingRule {
+  id           String       @id @default(uuid())
+  sportId      String
+  facilityTier String       @default("Standard")
+  dayType      DayType
+  timeSlotTier TimeSlotTier
+  startTime    String
+  endTime      String
+  pricePerHour Int
+  depositRate  Float        @default(0.3)
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  sport SportCategory @relation(fields: [sportId], references: [id])
+
+  @@index([sportId, dayType, timeSlotTier])
+}
+
+model FacilityBlock {
+  id           String          @id @default(uuid())
+  facilityId   String
+  tournamentId String?
+  reason       SlotBlockReason
+  note         String?
+  blockDate    DateTime        @db.Date
+  startTime    String
+  endTime      String
+  createdAt    DateTime        @default(now())
+
+  facility   Facility    @relation(fields: [facilityId], references: [id])
+  tournament Tournament? @relation(fields: [tournamentId], references: [id])
+
+  @@index([facilityId, blockDate])
+}

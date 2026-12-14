@@ -1,0 +1,45 @@
+model MembershipTier {
+  id              String   @id @default(uuid())
+  name            String   @unique
+  minPoints       Int      @default(0)
+  discountPercent Int      @default(0)
+  pointMultiplier Float    @default(1.0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  users User[]
+}
+
+model PointTransaction {
+  id          String      @id @default(uuid())
+  userId      String
+  bookingId   String?
+  type        PointTxType
+  points      Int
+  description String
+  createdAt   DateTime    @default(now())
+
+  user    User     @relation(fields: [userId], references: [id])
+  booking Booking? @relation(fields: [bookingId], references: [id])
+
+  @@index([userId, createdAt])
+}
+
+model PromotionVoucher {
+  id              String       @id @default(uuid())
+  code            String       @unique
+  description     String
+  discountType    DiscountType
+  discountValue   Int
+  minBookingTotal Int          @default(0)
+  maxDiscount     Int?
+  usageLimit      Int?
+  usedCount       Int          @default(0)
+  validFrom       DateTime
+  validTo         DateTime
+  isActive        Boolean      @default(true)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  bookings Booking[]
+}
