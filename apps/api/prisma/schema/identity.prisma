@@ -17,6 +17,7 @@ model User {
   createdWalkInBookings   Booking[]                @relation("StaffCreatedBookings")
   pointTransactions       PointTransaction[]
   tournamentRegistrations TournamentRegistration[]
+  rescheduleLogs          BookingRescheduleLog[]
 
   @@index([role, status])
 }

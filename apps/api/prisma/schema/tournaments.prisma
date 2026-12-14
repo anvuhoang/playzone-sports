@@ -23,6 +23,9 @@ model TournamentRegistration {
   tournamentId String
   userId       String
   teamName     String?
+  memberNames  String[]  @default([])
+  contactName  String?
+  contactPhone String?
   checkedIn    Boolean   @default(false)
   checkedInAt  DateTime?
   createdAt    DateTime  @default(now())
