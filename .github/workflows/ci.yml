@@ -2,18 +2,22 @@ name: PlayZone CI
 
 on:
   push:
-    branches: [main]
+    branches: [dev, main]
   pull_request:
-    branches: [main]
+    branches: [dev, main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   quality-and-build:
     name: Lint, Typecheck, Migrations, Test & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     services:
       postgres:
@@ -74,5 +78,26 @@ jobs:
       - name: Run unit tests
         run: pnpm test
 
+      - name: Run integration tests (PostgreSQL)
+        run: pnpm test:int
+
       - name: Build all packages & apps
         run: pnpm build
+
+  docker:
+    name: Docker images build and start
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build the API image
+        run: docker build -f apps/api/Dockerfile -t playzone-api .
+
+      - name: Build the web image
+        run: docker build -f apps/web/Dockerfile -t playzone-web .
+
+      # A missing runtime dependency only shows up when the container starts.
+      - name: Check that the API can load all its modules
+        run: docker run --rm playzone-api node -e "require('./dist/app.module')"
