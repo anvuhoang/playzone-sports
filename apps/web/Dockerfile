@@ -14,6 +14,9 @@ COPY packages/shared ./packages/shared
 COPY apps/web ./apps/web
 RUN pnpm --filter @playzone/shared build
 ENV DOCKER_BUILD=true
+# NEXT_PUBLIC_* values are fixed at build time: pass --build-arg to point at another API.
+ARG NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 RUN pnpm --filter @playzone/web build
 
 FROM node:22-alpine AS runner
