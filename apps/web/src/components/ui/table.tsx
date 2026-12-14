@@ -6,6 +6,8 @@ import { useT } from '@/i18n/locale-provider';
 export interface Column<T> {
   header: string;
   cell: (row: T) => ReactNode;
+  /** Right-aligns a column of numbers. */
+  numeric?: boolean;
 }
 
 interface TableProps<T> {
@@ -15,16 +17,22 @@ interface TableProps<T> {
   emptyText?: string;
 }
 
+const align = (numeric?: boolean) => (numeric ? 'text-right tabular-nums' : 'text-left');
+
 export function Table<T>({ columns, rows, rowKey, emptyText }: TableProps<T>) {
   const t = useT();
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-      <table className="w-full text-left text-sm">
-        <thead className="bg-slate-100 text-slate-700">
+    <div className="overflow-x-auto border border-line bg-white">
+      <table className="w-full text-sm">
+        <thead className="border-b-2 border-ink text-xs uppercase tracking-widest text-muted">
           <tr>
             {columns.map((column) => (
-              <th key={column.header} scope="col" className="px-4 py-2 font-semibold">
+              <th
+                key={column.header}
+                scope="col"
+                className={`px-4 py-3 font-bold ${align(column.numeric)}`}
+              >
                 {column.header}
               </th>
             ))}
@@ -33,15 +41,15 @@ export function Table<T>({ columns, rows, rowKey, emptyText }: TableProps<T>) {
         <tbody>
           {rows.length === 0 && (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-6 text-center text-slate-500">
+              <td colSpan={columns.length} className="px-4 py-6 text-center text-muted">
                 {emptyText ?? t.common.noData}
               </td>
             </tr>
           )}
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="border-t border-slate-200">
+            <tr key={rowKey(row)} className="border-t border-line first:border-t-0">
               {columns.map((column) => (
-                <td key={column.header} className="px-4 py-2">
+                <td key={column.header} className={`px-4 py-3 ${align(column.numeric)}`}>
                   {column.cell(row)}
                 </td>
               ))}

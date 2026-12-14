@@ -1,1 +1,23 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+/* The design tokens. Use them as utilities: bg-ink, text-muted, border-line, text-gold-dark. */
+@theme {
+  --color-ink: #0d0d0c;
+  --color-stone: #f2f1ed;
+  --color-gold: #c6aa72;
+  --color-gold-dark: #6b5222;
+  --color-muted: #45433d;
+  --color-line: rgb(13 13 12 / 0.2);
+  --color-success: #2e6b45;
+  --color-warning: #7a5a12;
+  --color-danger: #9b2c1f;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-stretch: 112%;
+  }
+}

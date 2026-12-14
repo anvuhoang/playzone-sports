@@ -147,6 +147,7 @@ Running `pnpm db:seed` (`apps/api/prisma/seed.ts`) populates the database with:
 - **4 Membership Tiers:** `Standard` (0 pts), `Silver` (500 pts, 5% off), `Gold` (1,500 pts, 10% off), `Platinum` (3,000 pts, 15% off).
 - **7 Sports & Facilities:** badminton ×6, pickleball ×4, mini-football ×4 (two 5-a-side, two 7-a-side), tennis, basketball and volleyball ×2 each (`maxCapacity = 1`), and one 25 m pool session (`maxCapacity = 20`), with regular (`06:00–17:00`) and peak (`17:00–22:00`) pricing rules. 7-a-side pitches have their own, higher prices. All prices are samples.
 - **4 Counter Add-on Items:** Racket rental, shuttlecock tube, mineral water, and electrolyte drink.
+- **Sample vouchers, bookings and tournaments** (`prisma/demo-data.ts`): upcoming, played and cancelled bookings of the demo member, a court in play and a walk-in for today, and two tournaments. Dates count from the first seeding.
 - **3 Demo Accounts** (all using password **`PlayZone@2026`**):
 
 | Role       | Email                | Phone        | Password        | Portal Route |

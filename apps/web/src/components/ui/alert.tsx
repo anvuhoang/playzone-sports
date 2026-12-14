@@ -1,15 +1,16 @@
 import { ReactNode } from 'react';
 
 const TONES = {
-  error: 'border-rose-200 bg-rose-50 text-rose-800',
-  success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+  error: 'border-danger bg-danger/5 text-danger',
+  success: 'border-success bg-success/10 text-success',
+  info: 'border-gold bg-gold/10 text-ink',
 };
 
 export function Alert({ tone, children }: { tone: keyof typeof TONES; children: ReactNode }) {
   return (
     <p
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`rounded-lg border px-3 py-2 text-sm ${TONES[tone]}`}
+      className={`border-l-4 px-4 py-3 text-sm ${TONES[tone]}`}
     >
       {children}
     </p>

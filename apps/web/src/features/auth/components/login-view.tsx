@@ -33,8 +33,8 @@ export function LoginView({ justRegistered = false }: { justRegistered?: boolean
   return (
     <div className="mx-auto max-w-md px-6 py-16">
       <Card>
-        <h1 className="text-2xl font-bold text-slate-900">{t.login.title}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t.login.intro}</p>
+        <h1 className="text-2xl font-bold text-ink">{t.login.title}</h1>
+        <p className="mt-1 text-sm text-muted">{t.login.intro}</p>
 
         <form className="mt-6 space-y-4" onSubmit={form.onSubmit} noValidate>
           {justRegistered && !form.errorMessage && (
@@ -59,9 +59,9 @@ export function LoginView({ justRegistered = false }: { justRegistered?: boolean
           </Button>
         </form>
 
-        <p className="mt-4 text-center text-sm text-slate-600">
+        <p className="mt-4 text-center text-sm text-muted">
           {t.login.noAccount}{' '}
-          <Link href="/register" className="font-medium text-emerald-600 hover:underline">
+          <Link href="/register" className="font-medium text-gold-dark hover:underline">
             {t.login.create}
           </Link>
         </p>
