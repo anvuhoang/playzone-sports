@@ -101,33 +101,38 @@ async function main() {
       },
     });
 
-    // Seed basic regular & peak weekday pricing
-    const existingRule = await prisma.pricingRule.findFirst({
-      where: { sportId: sport.id, dayType: DayType.WEEKDAY, timeSlotTier: TimeSlotTier.REGULAR },
-    });
-    if (!existingRule) {
-      await prisma.pricingRule.createMany({
-        data: [
-          {
-            sportId: sport.id,
-            dayType: DayType.WEEKDAY,
-            timeSlotTier: TimeSlotTier.REGULAR,
-            startTime: '06:00',
-            endTime: '17:00',
-            pricePerHour: isSwimming ? 50000 : 100000,
-            depositRate: 0.3,
-          },
-          {
-            sportId: sport.id,
-            dayType: DayType.WEEKDAY,
-            timeSlotTier: TimeSlotTier.PEAK,
-            startTime: '17:00',
-            endTime: '22:00',
-            pricePerHour: isSwimming ? 70000 : 150000,
-            depositRate: 0.5,
-          },
-        ],
-      });
+    // Regular and peak pricing for weekdays and weekends (sample prices).
+    const prices = {
+      [DayType.WEEKDAY]: isSwimming ? [50000, 70000] : [100000, 150000],
+      [DayType.WEEKEND]: isSwimming ? [60000, 80000] : [120000, 180000],
+    };
+
+    for (const dayType of [DayType.WEEKDAY, DayType.WEEKEND]) {
+      const [regularPrice, peakPrice] = prices[dayType];
+      const bands = [
+        {
+          timeSlotTier: TimeSlotTier.REGULAR,
+          startTime: '06:00',
+          endTime: '17:00',
+          pricePerHour: regularPrice,
+          depositRate: 0.3,
+        },
+        {
+          timeSlotTier: TimeSlotTier.PEAK,
+          startTime: '17:00',
+          endTime: '22:00',
+          pricePerHour: peakPrice,
+          depositRate: 0.5,
+        },
+      ];
+      for (const band of bands) {
+        const existing = await prisma.pricingRule.findFirst({
+          where: { sportId: sport.id, dayType, timeSlotTier: band.timeSlotTier },
+        });
+        if (!existing) {
+          await prisma.pricingRule.create({ data: { sportId: sport.id, dayType, ...band } });
+        }
+      }
     }
   }
 
