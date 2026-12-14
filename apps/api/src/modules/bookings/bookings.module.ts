@@ -1,4 +1,8 @@
 import { Module } from '@nestjs/common';
+import { SlotService } from './slot.service';
 
-@Module({})
+@Module({
+  providers: [SlotService],
+  exports: [SlotService],
+})
 export class BookingsModule {}
