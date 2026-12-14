@@ -3,6 +3,41 @@ import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
+const COURT_COUNT: Record<string, number> = {
+  badminton: 6,
+  pickleball: 4,
+  tennis: 2,
+  basketball: 2,
+  volleyball: 2,
+};
+
+/** The courts of the complex. Mini-football pitches come in two sizes, which are priced apart. */
+function facilitiesOf(slug: string, sportName: string) {
+  if (slug === 'swimming') {
+    return [{ name: 'Olympic Pool Session (25m)', tier: 'Standard', maxCapacity: 20 }];
+  }
+  if (slug === 'mini-football') {
+    return [
+      { pitch: 'A', tier: '5-a-side' },
+      { pitch: 'B', tier: '5-a-side' },
+      { pitch: 'C', tier: '7-a-side' },
+      { pitch: 'D', tier: '7-a-side' },
+    ].map(({ pitch, tier }) => ({ name: `${sportName} Pitch ${pitch}`, tier, maxCapacity: 1 }));
+  }
+  return Array.from({ length: COURT_COUNT[slug] }, (_, index) => ({
+    name: `${sportName} Court ${String(index + 1).padStart(2, '0')}`,
+    tier: 'Standard',
+    maxCapacity: 1,
+  }));
+}
+
+/** [regular, peak] price per hour in VND; for swimming, per swimmer. */
+function pricesOf(slug: string, tier: string): Record<DayType, [number, number]> {
+  if (slug === 'swimming') return { WEEKDAY: [50000, 70000], WEEKEND: [60000, 80000] };
+  if (tier === '7-a-side') return { WEEKDAY: [200000, 300000], WEEKEND: [240000, 360000] };
+  return { WEEKDAY: [100000, 150000], WEEKEND: [120000, 180000] };
+}
+
 async function main() {
   console.log('Seeding PlayZone database...');
 
@@ -67,7 +102,7 @@ async function main() {
     },
   });
 
-  // 3. 7 Sport Categories (per Chapter 1 & 2 docs)
+  // 3. 7 Sport Categories (per Chapter 1 & 2 docs), their courts and prices
   const sportsData = [
     { name: 'Badminton', slug: 'badminton', bookingUnit: BookingUnit.COURT },
     { name: 'Pickleball', slug: 'pickleball', bookingUnit: BookingUnit.COURT },
@@ -85,52 +120,47 @@ async function main() {
       create: s,
     });
 
-    // Seed sample facility for each sport
-    const isSwimming = s.slug === 'swimming';
-    await prisma.facility.upsert({
-      where: { code: `${s.slug.toUpperCase()}-01` },
-      update: {},
-      create: {
-        sportId: sport.id,
-        name: isSwimming ? 'Olympic Pool Session (25m)' : `${s.name} Court 01`,
-        code: `${s.slug.toUpperCase()}-01`,
-        tier: 'Standard',
-        maxCapacity: isSwimming ? 20 : 1,
-        openTime: '06:00',
-        closeTime: '22:00',
-      },
-    });
+    // The code is the stable identity of a court, so seeding again never duplicates one.
+    const facilities = facilitiesOf(s.slug, s.name);
+    for (const [index, facility] of facilities.entries()) {
+      const code = `${s.slug.toUpperCase()}-${String(index + 1).padStart(2, '0')}`;
+      await prisma.facility.upsert({
+        where: { code },
+        update: facility,
+        create: { sportId: sport.id, code, openTime: '06:00', closeTime: '22:00', ...facility },
+      });
+    }
 
-    // Regular and peak pricing for weekdays and weekends (sample prices).
-    const prices = {
-      [DayType.WEEKDAY]: isSwimming ? [50000, 70000] : [100000, 150000],
-      [DayType.WEEKEND]: isSwimming ? [60000, 80000] : [120000, 180000],
-    };
-
-    for (const dayType of [DayType.WEEKDAY, DayType.WEEKEND]) {
-      const [regularPrice, peakPrice] = prices[dayType];
-      const bands = [
-        {
-          timeSlotTier: TimeSlotTier.REGULAR,
-          startTime: '06:00',
-          endTime: '17:00',
-          pricePerHour: regularPrice,
-          depositRate: 0.3,
-        },
-        {
-          timeSlotTier: TimeSlotTier.PEAK,
-          startTime: '17:00',
-          endTime: '22:00',
-          pricePerHour: peakPrice,
-          depositRate: 0.5,
-        },
-      ];
-      for (const band of bands) {
-        const existing = await prisma.pricingRule.findFirst({
-          where: { sportId: sport.id, dayType, timeSlotTier: band.timeSlotTier },
-        });
-        if (!existing) {
-          await prisma.pricingRule.create({ data: { sportId: sport.id, dayType, ...band } });
+    // Regular and peak pricing for weekdays and weekends, per facility tier (sample prices).
+    for (const facilityTier of new Set(facilities.map((facility) => facility.tier))) {
+      const prices = pricesOf(s.slug, facilityTier);
+      for (const dayType of [DayType.WEEKDAY, DayType.WEEKEND]) {
+        const [regularPrice, peakPrice] = prices[dayType];
+        const bands = [
+          {
+            timeSlotTier: TimeSlotTier.REGULAR,
+            startTime: '06:00',
+            endTime: '17:00',
+            pricePerHour: regularPrice,
+            depositRate: 0.3,
+          },
+          {
+            timeSlotTier: TimeSlotTier.PEAK,
+            startTime: '17:00',
+            endTime: '22:00',
+            pricePerHour: peakPrice,
+            depositRate: 0.5,
+          },
+        ];
+        for (const band of bands) {
+          const existing = await prisma.pricingRule.findFirst({
+            where: { sportId: sport.id, facilityTier, dayType, timeSlotTier: band.timeSlotTier },
+          });
+          if (!existing) {
+            await prisma.pricingRule.create({
+              data: { sportId: sport.id, facilityTier, dayType, ...band },
+            });
+          }
         }
       }
     }
