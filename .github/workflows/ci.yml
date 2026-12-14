@@ -1,0 +1,78 @@
+name: PlayZone CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-build:
+    name: Lint, Typecheck, Migrations, Test & Build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: playzone
+          POSTGRES_PASSWORD: playzone_secret
+          POSTGRES_DB: playzone_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U playzone -d playzone_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://playzone:playzone_secret@localhost:5432/playzone_ci?schema=public
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate Prisma schema & Generate Client
+        run: |
+          pnpm --filter @playzone/api db:validate
+          pnpm db:generate
+
+      - name: Verify SQL migrations apply cleanly & match schema
+        working-directory: apps/api
+        run: |
+          pnpm db:deploy
+          pnpm exec prisma migrate diff --from-schema-datasource prisma/schema --to-schema-datamodel prisma/schema --exit-code
+
+      - name: Check formatting (Prettier)
+        run: pnpm format:check
+
+      - name: Run ESLint
+        run: pnpm lint
+
+      - name: Run TypeScript typecheck
+        run: pnpm typecheck
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Build all packages & apps
+        run: pnpm build
