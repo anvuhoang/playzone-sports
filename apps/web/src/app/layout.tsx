@@ -1,21 +1,27 @@
 import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/layout/site-header';
+import { dictionaries } from '@/i18n/dictionaries';
+import { LocaleProvider } from '@/i18n/locale-provider';
+import { getLocale } from '@/i18n/server';
 import { AppProviders } from '@/providers/app-providers';
 import './globals.css';
 
-export const metadata: Metadata = {
-  title: 'PlayZone — Sports Field Management & Booking System',
-  description: 'Multi-sport complex booking, front-desk POS, loyalty, and tournament management.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return dictionaries[await getLocale()].meta;
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
+
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
-        <AppProviders>
-          <SiteHeader />
-          <main>{children}</main>
-        </AppProviders>
+        <LocaleProvider initialLocale={locale}>
+          <AppProviders>
+            <SiteHeader />
+            <main>{children}</main>
+          </AppProviders>
+        </LocaleProvider>
       </body>
     </html>
   );

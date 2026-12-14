@@ -4,19 +4,22 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { UserRole } from '@playzone/shared';
+import { LanguageSwitcher } from '@/components/layout/language-switcher';
 import { Button } from '@/components/ui/button';
+import { useT } from '@/i18n/locale-provider';
 import { setSession, useSession } from '@/lib/session';
 
-const NAV = [
-  { href: '/book', label: 'Book Court', roles: null },
-  { href: '/pos', label: 'Front-Desk POS', roles: [UserRole.STAFF, UserRole.ADMIN] },
-  { href: '/dashboard', label: 'Admin', roles: [UserRole.ADMIN] },
+const NAV: { href: string; label: 'book' | 'pos' | 'admin'; roles: UserRole[] | null }[] = [
+  { href: '/book', label: 'book', roles: null },
+  { href: '/pos', label: 'pos', roles: [UserRole.STAFF, UserRole.ADMIN] },
+  { href: '/dashboard', label: 'admin', roles: [UserRole.ADMIN] },
 ];
 
 export function SiteHeader() {
   const session = useSession();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const t = useT();
 
   function signOut() {
     setSession(null);
@@ -36,19 +39,20 @@ export function SiteHeader() {
             (item) => !item.roles || (session && item.roles.includes(session.user.role)),
           ).map((item) => (
             <Link key={item.href} href={item.href} className="hover:text-emerald-600">
-              {item.label}
+              {t.header[item.label]}
             </Link>
           ))}
         </nav>
 
         <div className="flex min-h-9 items-center gap-3">
+          <LanguageSwitcher />
           {session && (
             <>
               <Link href="/profile" className="text-sm font-medium hover:text-emerald-600">
                 {session.user.fullName}
               </Link>
               <Button variant="outline" onClick={signOut}>
-                Sign out
+                {t.header.signOut}
               </Button>
             </>
           )}
@@ -58,13 +62,13 @@ export function SiteHeader() {
                 href="/login"
                 className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
               >
-                Login
+                {t.header.login}
               </Link>
               <Link
                 href="/register"
                 className="rounded-lg bg-emerald-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
               >
-                Register
+                {t.header.register}
               </Link>
             </>
           )}

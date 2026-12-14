@@ -3,6 +3,7 @@
 import { FormEvent, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import type { ZodType, ZodTypeDef } from 'zod';
+import { useTranslateError } from '@/i18n/locale-provider';
 import { ApiError } from '@/lib/api';
 import { FieldErrors, validateForm } from '@/lib/form';
 
@@ -17,6 +18,7 @@ export function useZodForm<TDto, TResult>(options: {
 }) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const mutation = useMutation({ mutationFn: options.submit });
+  const translateError = useTranslateError();
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,9 +40,11 @@ export function useZodForm<TDto, TResult>(options: {
 
   return {
     onSubmit,
-    errors,
+    errors: Object.fromEntries(
+      Object.entries(errors).map(([field, message]) => [field, message && translateError(message)]),
+    ) as FieldErrors,
     pending: mutation.isPending,
     succeeded: mutation.isSuccess,
-    errorMessage: mutation.error?.message,
+    errorMessage: mutation.error ? translateError(mutation.error.message) : undefined,
   };
 }

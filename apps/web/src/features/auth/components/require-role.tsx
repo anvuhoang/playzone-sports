@@ -6,6 +6,7 @@ import { ReactNode, useEffect } from 'react';
 import { UserRole } from '@playzone/shared';
 import { Alert } from '@/components/ui/alert';
 import { Spinner } from '@/components/ui/spinner';
+import { useT } from '@/i18n/locale-provider';
 import { useSession } from '@/lib/session';
 
 /**
@@ -15,6 +16,7 @@ import { useSession } from '@/lib/session';
 export function RequireRole({ roles, children }: { roles?: UserRole[]; children: ReactNode }) {
   const session = useSession();
   const router = useRouter();
+  const t = useT();
 
   useEffect(() => {
     if (session === null) router.replace('/login');
@@ -24,9 +26,9 @@ export function RequireRole({ roles, children }: { roles?: UserRole[]; children:
   if (roles && !roles.includes(session.user.role)) {
     return (
       <div className="mx-auto max-w-md space-y-4 px-6 py-16">
-        <Alert tone="error">Your account does not have access to this page.</Alert>
+        <Alert tone="error">{t.access.denied}</Alert>
         <Link href="/" className="text-sm font-medium text-emerald-600 hover:underline">
-          Back to home
+          {t.common.backHome}
         </Link>
       </div>
     );

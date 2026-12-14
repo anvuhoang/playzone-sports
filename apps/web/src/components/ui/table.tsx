@@ -1,4 +1,7 @@
+'use client';
+
 import { ReactNode } from 'react';
+import { useT } from '@/i18n/locale-provider';
 
 export interface Column<T> {
   header: string;
@@ -12,7 +15,9 @@ interface TableProps<T> {
   emptyText?: string;
 }
 
-export function Table<T>({ columns, rows, rowKey, emptyText = 'No data' }: TableProps<T>) {
+export function Table<T>({ columns, rows, rowKey, emptyText }: TableProps<T>) {
+  const t = useT();
+
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
       <table className="w-full text-left text-sm">
@@ -29,7 +34,7 @@ export function Table<T>({ columns, rows, rowKey, emptyText = 'No data' }: Table
           {rows.length === 0 && (
             <tr>
               <td colSpan={columns.length} className="px-4 py-6 text-center text-slate-500">
-                {emptyText}
+                {emptyText ?? t.common.noData}
               </td>
             </tr>
           )}

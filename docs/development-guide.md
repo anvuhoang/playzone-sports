@@ -74,6 +74,16 @@ Keep everything for the domain encapsulated inside `apps/web/src/features/bookin
 
 Import the view from `@/features/bookings` in `apps/web/src/app/(customer)/bookings/page.tsx`. Keep `page.tsx` free of business logic.
 
+### Text in Two Languages (Vietnamese and English)
+
+Do not write text straight into a component. The web app is shown in Vietnamese (default) or English.
+
+1. Add the key to `apps/web/src/i18n/en.ts`, then the same key to `vi.ts`. A missing key fails the type check.
+2. Read it in a client component: `const t = useT();` and then `{t.booking.title}`.
+3. A new or reworded error message (API exception or shared Zod schema) also goes into `apps/web/src/i18n/errors.ts`, which translates by the English text.
+
+Names stored in the database, such as court names, are shown as stored.
+
 ---
 
 ## 2. Git Workflow & Pull Request Checklist
