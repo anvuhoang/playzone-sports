@@ -1,5 +1,6 @@
 import { PrismaClient, BookingUnit, DayType, TimeSlotTier, UserRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import { seedDemoData } from './demo-data';
 
 const prisma = new PrismaClient();
 
@@ -191,6 +192,9 @@ async function main() {
       create: addon,
     });
   }
+
+  // 5. Sample vouchers, bookings and tournaments
+  await seedDemoData(prisma);
 
   console.log('Seed completed successfully.');
 }
