@@ -90,5 +90,5 @@ Whenever you edit any `.prisma` file inside `apps/api/prisma/schema/`:
    pnpm db:migrate
    # Prisma will prompt for a migration name, e.g. add_reschedule_count_to_booking
    ```
-3. **Commit both the `.prisma` change AND the generated `apps/api/prisma/migrations/<timestamp>_<name>/` folder** in the same Pull Request. Never edit an already-merged migration file.
+3. **Commit both the `.prisma` change AND the generated `apps/api/prisma/schema/migrations/<timestamp>_<name>/` folder** in the same Pull Request. Never edit an already-merged migration file.
 4. **Keep `@playzone/shared` enums in sync:** If you add or rename a Prisma enum value in `enums.prisma`, update `packages/shared/src/enums.ts` in the same commit.
