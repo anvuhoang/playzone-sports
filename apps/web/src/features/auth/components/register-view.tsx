@@ -1,8 +1,23 @@
+'use client';
+
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { registerSchema } from '@playzone/shared';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Field } from '@/components/ui/field';
+import { authApi } from '../api/auth.api';
+import { useZodForm } from '../hooks/use-zod-form';
 
 export function RegisterView() {
+  const router = useRouter();
+  const form = useZodForm({
+    schema: registerSchema,
+    submit: authApi.register,
+    onSuccess: () => router.push('/login?registered=1'),
+  });
+
   return (
     <div className="mx-auto max-w-md px-6 py-16">
       <Card>
@@ -11,45 +26,44 @@ export function RegisterView() {
           Register to book courts online, earn loyalty points, and join tournaments.
         </p>
 
-        <form className="mt-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Full Name</label>
-            <input
-              type="text"
-              placeholder="Nguyen Van A"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Email</label>
-            <input
-              type="email"
-              placeholder="you@example.com"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Phone Number</label>
-            <input
-              type="tel"
-              placeholder="0901234567"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Password</label>
-            <input
-              type="password"
-              placeholder="Minimum 8 characters"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-            />
-          </div>
-
-          <Button type="submit" className="w-full">
-            Register
+        <form className="mt-6 space-y-4" onSubmit={form.onSubmit} noValidate>
+          {form.errorMessage && <Alert tone="error">{form.errorMessage}</Alert>}
+          <Field
+            label="Full Name"
+            name="fullName"
+            autoComplete="name"
+            error={form.errors.fullName}
+          />
+          <Field
+            label="Email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            error={form.errors.email}
+          />
+          <Field
+            label="Phone Number"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            error={form.errors.phone}
+          />
+          <Field
+            label="Password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            error={form.errors.password}
+          />
+          <Field
+            label="Confirm Password"
+            name="confirmPassword"
+            type="password"
+            autoComplete="new-password"
+            error={form.errors.confirmPassword}
+          />
+          <Button type="submit" className="w-full" disabled={form.pending}>
+            {form.pending ? 'Creating account…' : 'Register'}
           </Button>
         </form>
 

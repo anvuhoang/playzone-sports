@@ -1,8 +1,33 @@
+'use client';
+
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { loginSchema, UserRole } from '@playzone/shared';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Field } from '@/components/ui/field';
+import { setSession } from '@/lib/session';
+import { authApi } from '../api/auth.api';
+import { useZodForm } from '../hooks/use-zod-form';
 
-export function LoginView() {
+const HOME_BY_ROLE: Record<UserRole, string> = {
+  [UserRole.MEMBER]: '/book',
+  [UserRole.STAFF]: '/pos',
+  [UserRole.ADMIN]: '/dashboard',
+};
+
+export function LoginView({ justRegistered = false }: { justRegistered?: boolean }) {
+  const router = useRouter();
+  const form = useZodForm({
+    schema: loginSchema,
+    submit: authApi.login,
+    onSuccess: (session) => {
+      setSession(session);
+      router.push(HOME_BY_ROLE[session.user.role]);
+    },
+  });
+
   return (
     <div className="mx-auto max-w-md px-6 py-16">
       <Card>
@@ -11,27 +36,26 @@ export function LoginView() {
           Access your PlayZone bookings, loyalty points, or staff portal.
         </p>
 
-        <form className="mt-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Email or Phone</label>
-            <input
-              type="text"
-              placeholder="member@playzone.vn"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Password</label>
-            <input
-              type="password"
-              placeholder="••••••••"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-            />
-          </div>
-
-          <Button type="submit" className="w-full">
-            Sign In
+        <form className="mt-6 space-y-4" onSubmit={form.onSubmit} noValidate>
+          {justRegistered && !form.errorMessage && (
+            <Alert tone="success">Account created. You can sign in now.</Alert>
+          )}
+          {form.errorMessage && <Alert tone="error">{form.errorMessage}</Alert>}
+          <Field
+            label="Email or Phone"
+            name="identifier"
+            autoComplete="username"
+            error={form.errors.identifier}
+          />
+          <Field
+            label="Password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            error={form.errors.password}
+          />
+          <Button type="submit" className="w-full" disabled={form.pending}>
+            {form.pending ? 'Signing in…' : 'Sign In'}
           </Button>
         </form>
 

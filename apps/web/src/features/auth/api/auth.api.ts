@@ -1,27 +1,21 @@
-import { LoginDto, RegisterDto, UserRole } from '@playzone/shared';
+import { ChangePasswordDto, LoginDto, RegisterDto, UpdateProfileDto } from '@playzone/shared';
 import { apiFetch } from '@/lib/api';
+import type { Session, SessionUser } from '@/lib/session';
 
-export interface AuthSession {
-  accessToken: string;
-  user: {
-    id: string;
-    fullName: string;
-    email: string;
-    phone: string;
-    role: UserRole;
-    loyaltyPoints: number;
-  };
+export interface Profile extends SessionUser {
+  preferredSport: string | null;
+  membershipTier: { name: string; discountPercent: number } | null;
 }
 
+const post = <T>(path: string, body: unknown) =>
+  apiFetch<T>(path, { method: 'POST', body: JSON.stringify(body) });
+
 export const authApi = {
-  login: (dto: LoginDto) =>
-    apiFetch<AuthSession>('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify(dto),
-    }),
-  register: (dto: RegisterDto) =>
-    apiFetch<{ message: string }>('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(dto),
-    }),
+  login: (dto: LoginDto) => post<Session>('/auth/login', dto),
+  register: (dto: RegisterDto) => post<{ message: string }>('/auth/register', dto),
+  getProfile: () => apiFetch<Profile>('/auth/me'),
+  updateProfile: (dto: UpdateProfileDto) =>
+    apiFetch<Profile>('/auth/me', { method: 'PATCH', body: JSON.stringify(dto) }),
+  changePassword: (dto: ChangePasswordDto) =>
+    post<{ message: string }>('/auth/change-password', dto),
 };
