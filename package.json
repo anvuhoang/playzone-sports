@@ -1,0 +1,52 @@
+{
+  "name": "playzone-sports",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PlayZone - Sports Field Management and Booking System (MSIS5723 / IS201 Group 07)",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "prepare": "husky || true",
+    "dev": "turbo run dev",
+    "dev:api": "turbo run dev --filter=@playzone/api...",
+    "dev:web": "turbo run dev --filter=@playzone/web...",
+    "build": "turbo run build",
+    "lint": "eslint \"apps/*/src/**/*.{ts,tsx}\" \"packages/*/src/**/*.ts\" --max-warnings=0",
+    "lint:fix": "eslint \"apps/*/src/**/*.{ts,tsx}\" \"packages/*/src/**/*.ts\" --fix",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,yml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,md,yml}\"",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter @playzone/api db:generate",
+    "db:migrate": "pnpm --filter @playzone/api db:migrate",
+    "db:deploy": "pnpm --filter @playzone/api db:deploy",
+    "db:seed": "pnpm --filter @playzone/api db:seed",
+    "db:studio": "pnpm --filter @playzone/api db:studio"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{js,mjs,json,md,yml}": [
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.20.0",
+    "eslint": "^9.20.0",
+    "eslint-config-prettier": "^10.0.1",
+    "globals": "^15.14.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.4.3",
+    "prettier": "^3.5.1",
+    "turbo": "^2.4.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.24.0"
+  }
+}
