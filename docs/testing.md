@@ -13,6 +13,9 @@ pnpm test
 # Run NestJS unit tests in watch mode during TDD
 pnpm --filter @playzone/api test:watch
 
+# Integration tests: need a migrated, disposable PostgreSQL in DATABASE_URL (they insert rows)
+pnpm test:int
+
 # Generate Jest test coverage report for @playzone/api
 pnpm --filter @playzone/api test:cov
 ```

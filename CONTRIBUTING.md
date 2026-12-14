@@ -11,7 +11,7 @@ Welcome to the PlayZone monorepo! Before writing code, please read these three s
 
 ## Golden Rules
 
-1. **Never push directly to `main`.** Branch from `main` using `feat/<domain>-<short-desc>` or `fix/<domain>-<short-desc>` and open a Pull Request.
+1. **Never push directly to `dev` or `main`.** `dev` is where work is merged; `main` is what gets demoed. Branch from `dev` using `feat/<domain>-<short-desc>` or `fix/<domain>-<short-desc>` and open a Pull Request into `dev`.
 2. **Contract First (`packages/shared`).** Add or update shared enums and Zod schemas in `@playzone/shared` before touching API controllers or Frontend forms.
 3. **Respect Feature Boundaries on Frontend (`apps/web/src/`).**
    - Keep `src/app/` routes thin (routing & layout composition only).

@@ -38,83 +38,20 @@ Inside an interactive database transaction, a requested slot `(facilityId, date,
 
 ---
 
-## 3. Reference Prisma Transaction Pattern (Row-Level Lock)
+## 3. Use `SlotService`, do not re-implement it
 
-To serialize concurrent requests targeting the **same** facility without locking unrelated courts, acquire a PostgreSQL row lock (`SELECT id FROM "Facility" WHERE id = $1 FOR UPDATE`) at the start of `prisma.$transaction`:
+The transaction lives in `apps/api/src/modules/bookings/slot.service.ts`:
 
-```ts
-import { BadRequestException, ConflictException } from '@nestjs/common';
+- `holdSlot(customerId, request)` creates a `LOCKED` booking (UC-04).
+- `checkAndPrice(tx, request, { excludeBookingId })` checks and prices inside **your** transaction
+  (UC-06, UC-09). Write the booking with the same `tx`.
 
-async lockFacilitySlot(dto: LockSlotDto, userId: string) {
-  const lockTtlMinutes = this.config.get<number>('SLOT_LOCK_TTL_MINUTES', 10);
-  const bookingDate = new Date(`${dto.date}T00:00:00.000Z`);
+It first calls `lockFacilities(tx, ids)` (`SELECT ... FOR UPDATE` on the facility rows), reads the clock after
+the lock, and checks capacity **hour by hour** so back-to-back pool bookings are not added together. Code that
+blocks slots (UC-15, UC-18) must call `lockFacilities` before looking for bookings.
 
-  return this.prisma.$transaction(async (tx) => {
-    // 1. Serialize concurrent attempts on this exact facility row
-    const lockedRows = await tx.$queryRaw<Array<{ id: string }>>`
-      SELECT id FROM "Facility" WHERE id = ${dto.facilityId} FOR UPDATE
-    `;
-    if (lockedRows.length === 0) {
-      throw new BadRequestException('Facility not found');
-    }
-
-    const facility = await tx.facility.findUniqueOrThrow({
-      where: { id: dto.facilityId },
-    });
-
-    if (facility.status !== 'AVAILABLE') {
-      throw new ConflictException('Facility is currently unavailable');
-    }
-
-    // 2. Check Maintenance & Tournament blocks (UC-15, UC-18)
-    const conflictingBlock = await tx.facilityBlock.findFirst({
-      where: {
-        facilityId: dto.facilityId,
-        blockDate: bookingDate,
-        startTime: { lt: dto.endTime },
-        endTime: { gt: dto.startTime },
-      },
-    });
-
-    if (conflictingBlock) {
-      throw new ConflictException(
-        `Slot is blocked due to ${conflictingBlock.reason.toLowerCase()}`,
-      );
-    }
-
-    // 3. Sum occupied capacity across confirmed & non-expired locked bookings
-    const now = new Date();
-    const activeAggregate = await tx.bookingSlot.aggregate({
-      _sum: { quantity: true },
-      where: {
-        facilityId: dto.facilityId,
-        bookingDate,
-        startTime: { lt: dto.endTime },
-        endTime: { gt: dto.startTime },
-        booking: {
-          OR: [
-            { status: { in: ['CONFIRMED', 'CHECKED_IN', 'COMPLETED'] } },
-            { status: 'LOCKED', lockExpiresAt: { gt: now } },
-          ],
-        },
-      },
-    });
-
-    const occupied = activeAggregate._sum.quantity ?? 0;
-    if (occupied + dto.quantity > facility.maxCapacity) {
-      throw new ConflictException(
-        facility.maxCapacity === 1
-          ? 'This court slot has already been reserved or locked by another customer'
-          : `Insufficient swimming session capacity (${facility.maxCapacity - occupied} remaining)`,
-      );
-    }
-
-    // 4. Create temporary LOCKED booking
-    const lockExpiresAt = new Date(now.getTime() + lockTtlMinutes * 60_000);
-    // ... compute pricing & insert tx.booking.create(...)
-  });
-}
-```
+A deposit is confirmed only while the hold is still valid and the amount matches
+(`payment-confirmation.service.ts`). Late money is stored with `failureReason = LATE_PAYMENT` for a refund.
 
 ---
 

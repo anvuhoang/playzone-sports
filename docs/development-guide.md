@@ -6,6 +6,27 @@ This guide walks through **how to build a feature end-to-end** in PlayZone and h
 
 ## 1. Step-by-Step: Adding a New Feature End-to-End
 
+**Copy the working example first.** Login (UC-02) goes through every layer:
+
+| Layer                       | File to read                                           |
+| :-------------------------- | :----------------------------------------------------- |
+| Shared schema               | `packages/shared/src/schemas/auth.schema.ts`           |
+| Controller, service         | `apps/api/src/modules/auth/`                           |
+| API test against PostgreSQL | `apps/api/test/auth.int-spec.ts`                       |
+| Web API calls               | `apps/web/src/features/auth/api/auth.api.ts`           |
+| Form                        | `apps/web/src/features/auth/components/login-view.tsx` |
+| Page                        | `apps/web/src/app/(auth)/login/page.tsx`               |
+
+Reuse these instead of writing your own:
+
+- **Forms:** `useZodForm` (from `@/features/auth`) with `Field` and `Alert`.
+- **API calls:** `apiFetch` in `lib/api.ts` already sends the token and signs out on `401`.
+- **UI:** `Button`, `Card`, `Field`, `Alert`, `Spinner`, `Modal`, `Table` in `components/ui/`.
+- **Page access:** `(staff)` and `(admin)` layouts are already restricted; elsewhere wrap with `RequireRole`.
+- **API access:** `@UseGuards(JwtAuthGuard, RolesGuard)` with `@Roles(...)`. The web guard alone protects nothing.
+- **Booking or blocking a slot:** `SlotService` (export of `BookingsModule`), or `lockFacilities` for blocks.
+- **Money and time rules:** `apps/api/src/modules/bookings/domain/`.
+
 Suppose you are implementing **UC-05: Cancel Booking**. Follow the contract-first flow from `@playzone/shared` -> `@playzone/api` -> `@playzone/web`:
 
 ### Step 1: Define Shared DTO & Zod Schema (`packages/shared`)
@@ -57,11 +78,11 @@ Import the view from `@/features/bookings` in `apps/web/src/app/(customer)/booki
 
 ## 2. Git Workflow & Pull Request Checklist
 
-### 1. Create a feature branch from latest `main`
+### 1. Create a feature branch from latest `dev`
 
 ```bash
-git checkout main
-git pull origin main
+git checkout dev
+git pull origin dev
 git checkout -b feat/uc05-cancel-booking
 ```
 

@@ -28,6 +28,10 @@ PlayZone is a centralized multi-sport facility management and reservation platfo
 
 ## What It Does
 
+> **Current state:** this is the team's starting framework. Only **UC-01** and **UC-02** work end to end. Shared
+> slot locking, pricing and payment confirmation are ready for the booking use cases. The list below is the
+> **target** scope; per-use-case status is in [docs/use-cases.md](docs/use-cases.md).
+
 **Customers (Guests & Members — `UC-01` to `UC-08`)**
 
 - Browse seven sport categories and inspect a real-time **Time-Slot Grid** color-coded by status (`Available`, `Locked`, `Booked`, `Maintenance`, `Tournament`), supporting both whole-court rentals and capacity-based swimming pool sessions.
@@ -217,7 +221,7 @@ playzone-sports/
 
 ## CI/CD & Docker Containers
 
-- **Continuous Integration (`.github/workflows/ci.yml`):** Triggered automatically on every push and Pull Request targeting `main`. Runs `pnpm install --frozen-lockfile`, `prisma validate`, `prisma generate`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`.
+- **Continuous Integration (`.github/workflows/ci.yml`):** Triggered on every push and Pull Request targeting `dev` or `main`. Runs `pnpm install --frozen-lockfile`, `prisma validate`, `prisma generate`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:int`, and `pnpm build`, then builds both Docker images.
 - **Production Container Builds:** Multi-stage Dockerfiles are provided for both apps and must be built from the **monorepo root** context:
   ```bash
   docker build -f apps/api/Dockerfile -t playzone-api .

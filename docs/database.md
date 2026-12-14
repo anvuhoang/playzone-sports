@@ -6,16 +6,16 @@ PlayZone uses **PostgreSQL 16** with **Prisma ORM** configured in **Multi-file S
 
 ## 1. Schema File Layout
 
-| File                 | Models / Contents                                           | Purpose                                                                                                       |
-| :------------------- | :---------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------ |
-| `schema.prisma`      | `generator client`, `datasource db`                         | Prisma Client generator and PostgreSQL connection entrypoint.                                                 |
-| `enums.prisma`       | 15 Domain Enums                                             | Mirrors `@playzone/shared` enums (`UserRole`, `BookingStatus`, `BookingUnit`, etc.).                          |
-| `identity.prisma`    | `User`                                                      | Credentials (`bcrypt` hash), role (`MEMBER`, `STAFF`, `ADMIN`), status (`ACTIVE`, `LOCKED`), loyalty balance. |
-| `loyalty.prisma`     | `MembershipTier`, `PointTransaction`, `PromotionVoucher`    | Tier thresholds/multipliers, point earn/redeem ledger, and promotional discount vouchers.                     |
-| `facilities.prisma`  | `SportCategory`, `Facility`, `PricingRule`, `FacilityBlock` | 7 sports, court vs. pool lane capacity, time/day pricing rules, and maintenance/tournament slot blocks.       |
-| `bookings.prisma`    | `Booking`, `BookingSlot`, `Payment`, `Invoice`              | Online & walk-in reservations, temporary slot lock expiry, deposits/refunds, and final checkout invoices.     |
-| `pos-addons.prisma`  | `AddonService`, `BookingAddonItem`                          | Equipment rental & beverage catalog and counter order line items linked to active bookings.                   |
-| `tournaments.prisma` | `Tournament`, `TournamentRegistration`                      | Event headers, organizer details, participant registrations, and on-site tournament check-in status.          |
+| File                 | Models / Contents                                                      | Purpose                                                                                                       |
+| :------------------- | :--------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| `schema.prisma`      | `generator client`, `datasource db`                                    | Prisma Client generator and PostgreSQL connection entrypoint.                                                 |
+| `enums.prisma`       | 15 Domain Enums                                                        | Mirrors `@playzone/shared` enums (`UserRole`, `BookingStatus`, `BookingUnit`, etc.).                          |
+| `identity.prisma`    | `User`                                                                 | Credentials (`bcrypt` hash), role (`MEMBER`, `STAFF`, `ADMIN`), status (`ACTIVE`, `LOCKED`), loyalty balance. |
+| `loyalty.prisma`     | `MembershipTier`, `PointTransaction`, `PromotionVoucher`               | Tier thresholds/multipliers, point earn/redeem ledger, and promotional discount vouchers.                     |
+| `facilities.prisma`  | `SportCategory`, `Facility`, `PricingRule`, `FacilityBlock`            | 7 sports, court vs. pool lane capacity, time/day pricing rules, and maintenance/tournament slot blocks.       |
+| `bookings.prisma`    | `Booking`, `BookingSlot`, `Payment`, `Invoice`, `BookingRescheduleLog` | Online & walk-in reservations, temporary slot lock expiry, deposits/refunds, and final checkout invoices.     |
+| `pos-addons.prisma`  | `AddonService`, `BookingAddonItem`                                     | Equipment rental & beverage catalog and counter order line items linked to active bookings.                   |
+| `tournaments.prisma` | `Tournament`, `TournamentRegistration`                                 | Event headers, organizer details, participant registrations, and on-site tournament check-in status.          |
 
 ---
 
@@ -44,6 +44,7 @@ erDiagram
   Booking ||--o{ BookingAddonItem : "adds counter items"
   Booking ||--o| Invoice : "generates"
   Booking ||--o{ PointTransaction : "triggers"
+  Booking ||--o{ BookingRescheduleLog : "was moved"
   AddonService ||--o{ BookingAddonItem : "catalog item"
 ```
 

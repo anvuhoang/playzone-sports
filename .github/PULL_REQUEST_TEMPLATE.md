@@ -16,5 +16,6 @@
 - [ ] Shared DTOs / Zod schemas updated in `packages/shared` (if API contract changed)
 - [ ] `pnpm lint` and `pnpm typecheck` pass with 0 errors
 - [ ] `pnpm test` and `pnpm build` pass locally
+- [ ] Status of my use cases updated in `docs/use-cases.md`
 - [ ] Concurrency-sensitive mutations (slot locking, booking, bulk-blocking) use `prisma.$transaction`
 - [ ] Screenshots attached (if UI changed — useful for Chapter 4 report!)
