@@ -12,5 +12,5 @@
     "strictNullChecks": true,
     "noImplicitAny": true
   },
-  "include": ["src/**/*", "prisma/**/*"]
+  "include": ["src/**/*", "prisma/**/*", "test/**/*"]
 }

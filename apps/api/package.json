@@ -8,6 +8,7 @@
     "start:prod": "node dist/main",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "jest",
+    "test:int": "jest --rootDir . --testRegex test/.*int-spec --runInBand",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "db:generate": "prisma generate",
