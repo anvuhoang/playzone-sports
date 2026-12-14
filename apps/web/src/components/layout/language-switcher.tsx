@@ -11,7 +11,7 @@ export function LanguageSwitcher() {
     <div
       role="group"
       aria-label={t.header.language}
-      className="flex overflow-hidden rounded-lg border border-slate-300 text-xs font-semibold"
+      className="flex border border-white/40 text-xs font-bold"
     >
       {LOCALES.map((option) => (
         <button
@@ -20,7 +20,7 @@ export function LanguageSwitcher() {
           aria-pressed={locale === option}
           onClick={() => setLocale(option)}
           className={`px-2.5 py-1.5 uppercase ${
-            locale === option ? 'bg-slate-900 text-white' : 'bg-white text-slate-600'
+            locale === option ? 'bg-white text-ink' : 'text-white'
           }`}
         >
           {option}

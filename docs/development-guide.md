@@ -21,8 +21,12 @@ Reuse these instead of writing your own:
 
 - **Forms:** `useZodForm` (from `@/features/auth`) with `Field` and `Alert`.
 - **API calls:** `apiFetch` in `lib/api.ts` already sends the token and signs out on `401`.
-- **UI:** `Button`, `Card`, `Field`, `Alert`, `Spinner`, `Modal`, `Table` in `components/ui/`.
-- **Page access:** `(staff)` and `(admin)` layouts are already restricted; elsewhere wrap with `RequireRole`.
+- **UI:** `Button` (and `buttonClass` for links), `Card`, `Field`, `Select`, `Table`, `Tag`, `Stat`, `PageHeader`, `Alert`,
+  `Spinner`, `Modal` in `components/ui/`. Colours and font come from the tokens in `app/globals.css`.
+- **Pages:** every screen already has a route and a menu entry. Replace its `ComingSoon` with your feature's view;
+  menus are listed in `components/layout/navigation.ts`.
+- **Page access:** `(staff)`, `(admin)` and `(customer)/(account)` layouts are already restricted; elsewhere wrap with
+  `RequireRole`.
 - **API access:** `@UseGuards(JwtAuthGuard, RolesGuard)` with `@Roles(...)`. The web guard alone protects nothing.
 - **Booking or blocking a slot:** `SlotService` (export of `BookingsModule`), or `lockFacilities` for blocks.
 - **Money and time rules:** `apps/api/src/modules/bookings/domain/`.

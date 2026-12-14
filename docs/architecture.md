@@ -69,9 +69,9 @@ To allow multiple developers to work concurrently across 20 Use Cases without me
 apps/web/src/
 ├── app/                     # 1. THIN ROUTING LAYER ONLY
 │   ├── (auth)/              # Public authentication routes (/login, /register)
-│   ├── (customer)/          # Guest & Member routes (/book, /bookings, /membership, /tournaments)
+│   ├── (customer)/          # Guest & Member routes (/book; (account): /bookings, /membership, ...)
 │   ├── (staff)/             # Front-desk staff routes (/pos)
-│   ├── (admin)/             # Complex manager routes (/dashboard, /facilities, /reports)
+│   ├── (admin)/             # Complex manager routes (/dashboard, /facilities, /pricing, ...)
 │   ├── layout.tsx           # Root shell (AppProviders + SiteHeader)
 │   └── page.tsx             # Landing page
 ├── features/                # 2. DOMAIN FEATURE SLICES (1-to-1 with Backend modules)

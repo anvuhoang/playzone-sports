@@ -24,9 +24,9 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
     <dialog
       ref={ref}
       onClose={onClose}
-      className="m-auto w-full max-w-md rounded-2xl p-6 backdrop:bg-slate-900/40"
+      className="m-auto w-full max-w-md bg-stone p-6 text-ink backdrop:bg-ink/55"
     >
-      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+      <h2 className="text-lg font-semibold uppercase">{title}</h2>
       <div className="mt-4">{children}</div>
     </dialog>
   );

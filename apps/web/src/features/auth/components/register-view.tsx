@@ -23,8 +23,8 @@ export function RegisterView() {
   return (
     <div className="mx-auto max-w-md px-6 py-16">
       <Card>
-        <h1 className="text-2xl font-bold text-slate-900">{t.register.title}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t.register.intro}</p>
+        <h1 className="text-2xl font-bold text-ink">{t.register.title}</h1>
+        <p className="mt-1 text-sm text-muted">{t.register.intro}</p>
 
         <form className="mt-6 space-y-4" onSubmit={form.onSubmit} noValidate>
           {form.errorMessage && <Alert tone="error">{form.errorMessage}</Alert>}
@@ -67,9 +67,9 @@ export function RegisterView() {
           </Button>
         </form>
 
-        <p className="mt-4 text-center text-sm text-slate-600">
+        <p className="mt-4 text-center text-sm text-muted">
           {t.register.haveAccount}{' '}
-          <Link href="/login" className="font-medium text-emerald-600 hover:underline">
+          <Link href="/login" className="font-medium text-gold-dark hover:underline">
             {t.register.signIn}
           </Link>
         </p>

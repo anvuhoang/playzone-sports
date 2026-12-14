@@ -27,7 +27,7 @@ export function RequireRole({ roles, children }: { roles?: UserRole[]; children:
     return (
       <div className="mx-auto max-w-md space-y-4 px-6 py-16">
         <Alert tone="error">{t.access.denied}</Alert>
-        <Link href="/" className="text-sm font-medium text-emerald-600 hover:underline">
+        <Link href="/" className="text-sm font-medium text-gold-dark hover:underline">
           {t.common.backHome}
         </Link>
       </div>

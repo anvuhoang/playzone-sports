@@ -1,72 +1,98 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useQueryClient } from '@tanstack/react-query';
+import { usePathname } from 'next/navigation';
 import { UserRole } from '@playzone/shared';
 import { LanguageSwitcher } from '@/components/layout/language-switcher';
-import { Button } from '@/components/ui/button';
+import { Logo } from '@/components/layout/logo';
+import { isOfficePath, MEMBER_LINKS } from '@/components/layout/navigation';
+import { useSignOut } from '@/components/layout/use-sign-out';
+import { Avatar } from '@/components/ui/avatar';
+import { buttonClass } from '@/components/ui/button';
 import { useT } from '@/i18n/locale-provider';
-import { setSession, useSession } from '@/lib/session';
+import { useSession } from '@/lib/session';
 
-const NAV: { href: string; label: 'book' | 'pos' | 'admin'; roles: UserRole[] | null }[] = [
-  { href: '/book', label: 'book', roles: null },
-  { href: '/pos', label: 'pos', roles: [UserRole.STAFF, UserRole.ADMIN] },
-  { href: '/dashboard', label: 'admin', roles: [UserRole.ADMIN] },
-];
+const PUBLIC_LINKS = [
+  { href: '/book', label: 'book' },
+  { href: '/membership', label: 'membership' },
+  { href: '/tournaments', label: 'tournaments' },
+] as const;
+
+const MENU_ITEM = 'block px-4 py-2.5 text-left text-sm font-semibold hover:bg-stone';
 
 export function SiteHeader() {
   const session = useSession();
-  const router = useRouter();
-  const queryClient = useQueryClient();
+  const pathname = usePathname();
+  const signOut = useSignOut();
   const t = useT();
 
-  function signOut() {
-    setSession(null);
-    queryClient.clear(); // do not show the previous user's cached data
-    router.push('/');
-  }
+  if (isOfficePath(pathname)) return null;
+
+  const role = session?.user.role;
+  const accountLinks = [
+    ...(role === UserRole.STAFF || role === UserRole.ADMIN
+      ? [{ href: '/pos', text: t.header.pos }]
+      : []),
+    ...(role === UserRole.ADMIN ? [{ href: '/dashboard', text: t.header.admin }] : []),
+    ...MEMBER_LINKS.map(({ href, label }) => ({ href, text: t.account[label] })),
+  ];
 
   return (
-    <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-        <Link href="/" className="text-lg font-bold tracking-tight text-slate-900">
-          PlayZone<span className="text-emerald-600">.vn</span>
-        </Link>
+    <header className="sticky top-0 z-30 bg-ink text-white">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 sm:px-8">
+        <Logo />
 
-        <nav className="flex items-center gap-5 text-sm font-medium text-slate-600">
-          {NAV.filter(
-            (item) => !item.roles || (session && item.roles.includes(session.user.role)),
-          ).map((item) => (
-            <Link key={item.href} href={item.href} className="hover:text-emerald-600">
-              {t.header[item.label]}
+        <nav className="order-last flex w-full gap-6 text-xs font-bold uppercase tracking-widest md:order-none md:w-auto">
+          {PUBLIC_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={pathname === link.href ? 'page' : undefined}
+              className="py-1 hover:text-gold aria-[current=page]:text-gold"
+            >
+              {t.header[link.label]}
             </Link>
           ))}
         </nav>
 
-        <div className="flex min-h-9 items-center gap-3">
+        <div className="ml-auto flex min-h-10 items-center gap-3">
           <LanguageSwitcher />
           {session && (
-            <>
-              <Link href="/profile" className="text-sm font-medium hover:text-emerald-600">
-                {session.user.fullName}
-              </Link>
-              <Button variant="outline" onClick={signOut}>
-                {t.header.signOut}
-              </Button>
-            </>
+            // The key closes the menu when the page changes.
+            <details key={pathname} className="relative">
+              <summary
+                aria-label={session.user.fullName}
+                className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold [&::-webkit-details-marker]:hidden"
+              >
+                <Avatar name={session.user.fullName} />
+                <span className="hidden lg:inline">{session.user.fullName}</span>
+                <span aria-hidden="true" className="text-gold">
+                  ▾
+                </span>
+              </summary>
+              <div className="absolute right-0 mt-3 w-56 border border-line bg-white py-1 text-ink shadow-xl">
+                {accountLinks.map((link) => (
+                  <Link key={link.href} href={link.href} className={MENU_ITEM}>
+                    {link.text}
+                  </Link>
+                ))}
+                <button type="button" onClick={signOut} className={`w-full ${MENU_ITEM}`}>
+                  {t.header.signOut}
+                </button>
+              </div>
+            </details>
           )}
           {session === null && (
             <>
               <Link
                 href="/login"
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                className="text-xs font-bold uppercase tracking-widest hover:text-gold"
               >
                 {t.header.login}
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-emerald-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
+                className={`hidden sm:inline-flex ${buttonClass('light', 'sm')}`}
               >
                 {t.header.register}
               </Link>
