@@ -1,6 +1,12 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { LoginDto, RegisterDto, UpdateProfileDto } from '@playzone/shared';
+import { Prisma } from '@prisma/client';
+import { ChangePasswordDto, LoginDto, RegisterDto, UpdateProfileDto } from '@playzone/shared';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -25,25 +31,27 @@ export class AuthService {
       where: { name: 'Standard' },
     });
 
-    const user = await this.prisma.user.create({
-      data: {
-        fullName: dto.fullName,
-        email: dto.email,
-        phone: dto.phone,
-        passwordHash,
-        membershipTierId: standardTier?.id,
-      },
-      select: {
-        id: true,
-        fullName: true,
-        email: true,
-        phone: true,
-        role: true,
-        status: true,
-        loyaltyPoints: true,
-        createdAt: true,
-      },
-    });
+    const user = await this.rejectDuplicates(
+      this.prisma.user.create({
+        data: {
+          fullName: dto.fullName,
+          email: dto.email,
+          phone: dto.phone,
+          passwordHash,
+          membershipTierId: standardTier?.id,
+        },
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          phone: true,
+          role: true,
+          status: true,
+          loyaltyPoints: true,
+          createdAt: true,
+        },
+      }),
+    );
 
     return { message: 'Account registered successfully', user };
   }
@@ -98,16 +106,44 @@ export class AuthService {
   }
 
   async updateProfile(userId: string, dto: UpdateProfileDto) {
-    return this.prisma.user.update({
+    return this.rejectDuplicates(
+      this.prisma.user.update({
+        where: { id: userId },
+        data: dto,
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          phone: true,
+          preferredSport: true,
+        },
+      }),
+    );
+  }
+
+  async changePassword(userId: string, dto: ChangePasswordDto) {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!(await bcrypt.compare(dto.currentPassword, user.passwordHash))) {
+      // 400, not 401: the session is still valid, only the typed password is wrong.
+      throw new BadRequestException('Current password is incorrect');
+    }
+
+    await this.prisma.user.update({
       where: { id: userId },
-      data: dto,
-      select: {
-        id: true,
-        fullName: true,
-        email: true,
-        phone: true,
-        preferredSport: true,
-      },
+      data: { passwordHash: await bcrypt.hash(dto.newPassword, 10) },
     });
+    return { message: 'Password changed successfully' };
+  }
+
+  /** Turns a unique-constraint violation on email/phone into 409 instead of 500. */
+  private async rejectDuplicates<T>(write: Promise<T>): Promise<T> {
+    try {
+      return await write;
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('Email or phone number is already registered');
+      }
+      throw error;
+    }
   }
 }

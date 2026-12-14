@@ -1,6 +1,19 @@
-import { Body, Controller, Get, Patch, Post, Req, UseGuards, UsePipes } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Patch,
+  Post,
+  Req,
+  UseGuards,
+  UsePipes,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  ChangePasswordDto,
+  changePasswordSchema,
   LoginDto,
   loginSchema,
   RegisterDto,
@@ -49,5 +62,17 @@ export class AuthController {
     @Body(new ZodValidationPipe(updateProfileSchema)) dto: UpdateProfileDto,
   ) {
     return this.authService.updateProfile(req.user.sub, dto);
+  }
+
+  @Post('change-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'UC-02: Change the current password' })
+  @UseGuards(JwtAuthGuard)
+  changePassword(
+    @Req() req: Request & { user: AuthenticatedUser },
+    @Body(new ZodValidationPipe(changePasswordSchema)) dto: ChangePasswordDto,
+  ) {
+    return this.authService.changePassword(req.user.sub, dto);
   }
 }
