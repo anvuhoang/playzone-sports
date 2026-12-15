@@ -13,6 +13,7 @@ const VIETNAMESE: Record<string, string> = {
   'Email or phone is required': 'Vui lòng nhập email hoặc số điện thoại',
   'Password is required': 'Vui lòng nhập mật khẩu',
   'Current password is required': 'Vui lòng nhập mật khẩu hiện tại',
+  'At least one field must be provided': 'Vui lòng nhập ít nhất một thông tin cần cập nhật',
   // API
   'Validation failed': 'Dữ liệu chưa hợp lệ',
   'Invalid credentials': 'Sai thông tin đăng nhập',
@@ -23,6 +24,7 @@ const VIETNAMESE: Record<string, string> = {
   'Missing authentication token': 'Bạn cần đăng nhập',
   'Invalid or expired authentication token': 'Phiên đăng nhập đã hết hạn',
   'Facility not found': 'Không tìm thấy sân',
+  'Staff account not found': 'Không tìm thấy tài khoản nhân viên',
   'Facility is currently unavailable': 'Sân hiện không nhận đặt',
   'A court is booked as a whole; quantity must be 1': 'Sân được đặt nguyên sân, số lượng phải là 1',
   'Quantity must be a positive whole number': 'Số lượng phải là số nguyên dương',
