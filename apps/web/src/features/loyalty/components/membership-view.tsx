@@ -2,15 +2,15 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Award, Gift, History, CheckCircle2 } from 'lucide-react';
+import { UserRole } from '@playzone/shared';
+import { CheckCircle2 } from 'lucide-react';
 import { RequireRole } from '@/features/auth';
 import { loyaltyApi, RedeemResultDto } from '../api/loyalty.api';
-import { UserRole } from '@playzone/shared';
 
 const REDEEM_OPTIONS = [
-  { points: 50, label: '50 pts → 50.000 ₫' },
-  { points: 100, label: '100 pts → 100.000 ₫' },
-  { points: 200, label: '200 pts → 200.000 ₫' },
+  { points: 50, label: '50.000đ', sub: '50 điểm · hạn 30 ngày' },
+  { points: 100, label: '100.000đ', sub: '100 điểm · hạn 30 ngày' },
+  { points: 200, label: '200.000đ', sub: '200 điểm · hạn 30 ngày' },
 ];
 
 export function MembershipView() {
@@ -43,157 +43,183 @@ export function MembershipView() {
 
   return (
     <RequireRole roles={[UserRole.MEMBER, UserRole.STAFF, UserRole.ADMIN]}>
-      <div className="mx-auto max-w-4xl space-y-6 p-6">
-        <h1 className="text-2xl font-bold">Membership & Loyalty Points</h1>
+      <div className="min-h-screen bg-[#F2F1ED] text-[#0D0D0C]">
+        <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
+          {/* Header */}
+          <header className="space-y-1">
+            <h1 className="text-3xl font-extrabold uppercase tracking-wide">ĐIỂM VÀ VOUCHER</h1>
+            <p className="text-sm text-[#45433D]">Đổi điểm không làm bạn bị tụt hạng.</p>
+          </header>
 
-        {/* 1. Tier Card */}
-        <section className="rounded-xl border bg-white p-6 shadow-sm">
+          {/* 1. Tier Card & Points Balance */}
           {overviewQuery.isLoading ? (
-            <p className="text-sm text-gray-500">Loading membership...</p>
+            <p className="text-sm text-[#45433D]">Đang tải thông tin hội viên...</p>
           ) : overview ? (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <Award className="h-8 w-8 text-amber-500" />
-                  <div>
-                    <p className="text-sm text-gray-500">Current Tier</p>
-                    <p className="text-xl font-bold">{overview.currentTier?.name ?? 'Standard'}</p>
-                  </div>
+            <section className="grid gap-4 md:grid-cols-2">
+              {/* Left: Dark Gold Tier Card */}
+              <div className="flex min-h-[180px] flex-col justify-between border border-[#0D0D0C]/20 bg-gradient-to-br from-[#0D0D0C] via-[#261E10] to-[#6B5222] p-6 text-white">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#C6AA72]">
+                  PLAYZONE CLUB
+                </p>
+                <p className="text-3xl font-extrabold italic uppercase tracking-wider text-[#C6AA72]">
+                  {overview.currentTier?.name ?? 'STANDARD'}
+                </p>
+                <div className="space-y-0.5">
+                  <p className="text-sm font-bold uppercase tracking-wide">HỘI VIÊN PLAYZONE</p>
+                  {overview.currentTier && (
+                    <p className="text-xs text-white/80">
+                      {overview.currentTier.discountPercent}% giảm · điểm x
+                      {overview.currentTier.pointMultiplier}
+                    </p>
+                  )}
                 </div>
-                <div className="text-right">
-                  <p className="text-sm text-gray-500">Available Points</p>
-                  <p className="text-2xl font-bold text-emerald-600">
-                    {overview.loyaltyPoints.toLocaleString('vi-VN')} pts
+              </div>
+
+              {/* Right: Available Points & Progress */}
+              <div className="flex min-h-[180px] flex-col justify-between border border-[#0D0D0C]/20 bg-white p-6">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-widest text-[#45433D]">
+                    ĐIỂM ĐANG CÓ
+                  </p>
+                  <p className="mt-2 text-4xl font-extrabold tracking-tight">
+                    {overview.loyaltyPoints.toLocaleString('vi-VN')}
+                  </p>
+                  <p className="mt-1 text-sm text-[#45433D]">
+                    tương đương {(overview.loyaltyPoints * 1000).toLocaleString('vi-VN')}đ
+                  </p>
+                </div>
+
+                <div className="space-y-2 pt-4">
+                  <div className="h-2 w-full bg-[#0D0D0C]/10">
+                    <div
+                      className="h-full bg-[#C6AA72] transition-all"
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+                  <p className="text-xs text-[#45433D]">
+                    {overview.nextTier
+                      ? `${overview.lifetimeEarnedPoints} / ${overview.nextTier.minPoints} · ${overview.pointsToNextTier} điểm nữa lên hạng ${overview.nextTier.name}`
+                      : `${overview.lifetimeEarnedPoints} điểm tích lũy · Đã đạt hạng cao nhất`}
                   </p>
                 </div>
               </div>
-
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs text-gray-600">
-                  <span>Lifetime earned: {overview.lifetimeEarnedPoints} pts</span>
-                  <span>
-                    {overview.nextTier
-                      ? `${overview.pointsToNextTier} pts to ${overview.nextTier.name}`
-                      : 'Max tier reached'}
-                  </span>
-                </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100">
-                  <div
-                    className="h-full bg-amber-500 transition-all"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-              </div>
-
-              {overview.currentTier && (
-                <p className="text-sm text-gray-600">
-                  Benefits: <strong>{overview.currentTier.discountPercent}%</strong> booking
-                  discount · <strong>{overview.currentTier.pointMultiplier}x</strong> point accrual
-                </p>
-              )}
-            </div>
+            </section>
           ) : null}
-        </section>
 
-        {/* 2. Redeem Points */}
-        <section className="rounded-xl border bg-white p-6 shadow-sm space-y-4">
-          <div className="flex items-center gap-2">
-            <Gift className="h-5 w-5 text-emerald-600" />
-            <h2 className="text-lg font-semibold">Redeem Points for Voucher</h2>
-          </div>
+          {/* 2. Redeem Points */}
+          <section className="space-y-4">
+            <h2 className="text-lg font-extrabold uppercase tracking-wide">ĐỔI ĐIỂM LẤY VOUCHER</h2>
 
-          <div className="grid gap-3 sm:grid-cols-3">
-            {REDEEM_OPTIONS.map((opt) => {
-              const disabled =
-                redeemMutation.isPending || (overview?.loyaltyPoints ?? 0) < opt.points;
-              return (
-                <button
-                  key={opt.points}
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => redeemMutation.mutate({ points: opt.points })}
-                  className="rounded-lg border px-4 py-3 text-left transition hover:border-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <p className="font-semibold">{opt.label}</p>
-                  <p className="text-xs text-gray-500">Single-use · Valid 30 days</p>
-                </button>
-              );
-            })}
-          </div>
-
-          {redeemMutation.isError && (
-            <p className="text-sm text-red-600">{(redeemMutation.error as Error).message}</p>
-          )}
-
-          {lastRedeemed && (
-            <div className="flex items-center gap-3 rounded-lg bg-emerald-50 p-4 text-emerald-800">
-              <CheckCircle2 className="h-5 w-5 shrink-0" />
-              <div className="text-sm">
-                Voucher created: <strong className="font-mono">{lastRedeemed.voucher.code}</strong>{' '}
-                (worth {lastRedeemed.voucher.discountValue.toLocaleString('vi-VN')} ₫). Valid until{' '}
-                {new Date(lastRedeemed.voucher.validTo).toLocaleDateString('vi-VN')}.
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* 3. Point History */}
-        <section className="rounded-xl border bg-white p-6 shadow-sm space-y-4">
-          <div className="flex items-center gap-2">
-            <History className="h-5 w-5 text-gray-600" />
-            <h2 className="text-lg font-semibold">Point History</h2>
-          </div>
-
-          {historyQuery.isLoading ? (
-            <p className="text-sm text-gray-500">Loading history...</p>
-          ) : historyQuery.data?.items.length === 0 ? (
-            <p className="text-sm text-gray-500">No point transactions yet.</p>
-          ) : (
-            <div className="divide-y">
-              {historyQuery.data?.items.map((tx) => (
-                <div key={tx.id} className="flex items-center justify-between py-3 text-sm">
-                  <div>
-                    <p className="font-medium">{tx.description}</p>
-                    <p className="text-xs text-gray-500">
-                      {new Date(tx.createdAt).toLocaleString('vi-VN')}
-                    </p>
-                  </div>
-                  <span
-                    className={`font-semibold ${
-                      tx.points >= 0 ? 'text-emerald-600' : 'text-rose-600'
-                    }`}
+            <div className="grid gap-4 sm:grid-cols-3">
+              {REDEEM_OPTIONS.map((opt) => {
+                const disabled =
+                  redeemMutation.isPending || (overview?.loyaltyPoints ?? 0) < opt.points;
+                return (
+                  <div
+                    key={opt.points}
+                    className="flex flex-col justify-between border border-[#0D0D0C]/20 bg-white p-5"
                   >
-                    {tx.points >= 0 ? `+${tx.points}` : tx.points} pts
-                  </span>
-                </div>
-              ))}
+                    <div>
+                      <p className="text-lg font-bold">{opt.label}</p>
+                      <p className="mt-1 text-sm text-[#45433D]">{opt.sub}</p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => redeemMutation.mutate({ points: opt.points })}
+                      className="mt-4 w-fit border border-[#0D0D0C] px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition hover:bg-[#0D0D0C] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      ĐỔI
+                    </button>
+                  </div>
+                );
+              })}
             </div>
-          )}
 
-          {historyQuery.data && historyQuery.data.meta.totalPages > 1 && (
-            <div className="flex items-center justify-end gap-2 pt-2 text-sm">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-                className="rounded border px-3 py-1 disabled:opacity-50"
-              >
-                Prev
-              </button>
-              <span>
-                Page {page} / {historyQuery.data.meta.totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={page >= historyQuery.data.meta.totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="rounded border px-3 py-1 disabled:opacity-50"
-              >
-                Next
-              </button>
+            {redeemMutation.isError && (
+              <p className="text-sm text-red-700">{(redeemMutation.error as Error).message}</p>
+            )}
+
+            {lastRedeemed && (
+              <div className="flex items-center gap-3 border border-[#6B5222] bg-white p-4 text-sm">
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#6B5222]" />
+                <div>
+                  Đã tạo voucher: <strong className="font-mono">{lastRedeemed.voucher.code}</strong>{' '}
+                  (trị giá {lastRedeemed.voucher.discountValue.toLocaleString('vi-VN')}đ). Hạn dùng
+                  đến {new Date(lastRedeemed.voucher.validTo).toLocaleDateString('vi-VN')}.
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* 3. Point History Table */}
+          <section className="space-y-4">
+            <h2 className="text-lg font-extrabold uppercase tracking-wide">LỊCH SỬ ĐIỂM</h2>
+
+            <div className="overflow-x-auto border border-[#0D0D0C]/20 bg-white">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[#0D0D0C]/20 text-xs font-bold uppercase tracking-wider text-[#45433D]">
+                    <th className="px-4 py-3">NGÀY</th>
+                    <th className="px-4 py-3">NỘI DUNG</th>
+                    <th className="px-4 py-3 text-right">ĐIỂM</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#0D0D0C]/15">
+                  {historyQuery.isLoading ? (
+                    <tr>
+                      <td colSpan={3} className="px-4 py-4 text-[#45433D]">
+                        Đang tải lịch sử điểm...
+                      </td>
+                    </tr>
+                  ) : historyQuery.data?.items.length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="px-4 py-4 text-[#45433D]">
+                        Chưa có giao dịch điểm nào.
+                      </td>
+                    </tr>
+                  ) : (
+                    historyQuery.data?.items.map((tx) => (
+                      <tr key={tx.id}>
+                        <td className="whitespace-nowrap px-4 py-3 text-[#45433D]">
+                          {new Date(tx.createdAt).toLocaleDateString('vi-VN')}
+                        </td>
+                        <td className="px-4 py-3">{tx.description}</td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right font-semibold">
+                          {tx.points >= 0 ? `+${tx.points}` : tx.points}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
-          )}
-        </section>
+
+            {historyQuery.data && historyQuery.data.meta.totalPages > 1 && (
+              <div className="flex items-center justify-end gap-2 text-xs font-bold uppercase">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                  className="border border-[#0D0D0C]/20 bg-white px-3 py-1.5 disabled:opacity-40"
+                >
+                  Trước
+                </button>
+                <span className="px-2 text-[#45433D]">
+                  Trang {page} / {historyQuery.data.meta.totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= historyQuery.data.meta.totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="border border-[#0D0D0C]/20 bg-white px-3 py-1.5 disabled:opacity-40"
+                >
+                  Sau
+                </button>
+              </div>
+            )}
+          </section>
+        </div>
       </div>
     </RequireRole>
   );
