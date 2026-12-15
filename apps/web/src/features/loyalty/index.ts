@@ -3,3 +3,4 @@ export interface LoyaltySummary {
   points: number;
   discountPercent: number;
 }
+export * from './components/membership-view';
