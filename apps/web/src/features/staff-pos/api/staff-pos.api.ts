@@ -9,6 +9,7 @@ export interface PosBookingDto {
   walkInName: string | null;
   walkInPhone: string | null;
   checkedInAt: string | null;
+  addonSubtotal: number;
   totalAmount: number;
   customer: { id: string; fullName: string; phone: string } | null;
   slots: {
@@ -18,12 +19,35 @@ export interface PosBookingDto {
     endTime: string;
     facility: { id: string; name: string; sport?: { name: string } };
   }[];
+  addonItems?: {
+    id: string;
+    addonServiceId: string;
+    quantity: number;
+    lineTotal: number;
+  }[];
 }
 
 export interface PosFacilityDto {
   id: string;
   name: string;
   sport: { name: string };
+}
+
+export interface AddonServiceDto {
+  id: string;
+  name: string;
+  unitPrice: number;
+}
+
+export interface CheckoutPreviewDto {
+  bookingId: string;
+  bookingCode: string;
+  facilitySubtotal: number;
+  addonSubtotal: number;
+  discountAmount: number;
+  grandTotal: number;
+  depositPaid: number;
+  finalAmountDue: number;
 }
 
 export const staffPosApi = {
@@ -41,4 +65,17 @@ export const staffPosApi = {
       body: JSON.stringify(dto),
     }),
   listFacilities: () => apiFetch<PosFacilityDto[]>('/facilities'),
+  listAddons: () => apiFetch<AddonServiceDto[]>('/staff-pos/addons'),
+  upsertAddon: (bookingId: string, addonId: string, quantity: number) =>
+    apiFetch(`/staff-pos/bookings/${bookingId}/addons`, {
+      method: 'PUT',
+      body: JSON.stringify({ addonId, quantity }),
+    }),
+  getCheckoutPreview: (bookingId: string) =>
+    apiFetch<CheckoutPreviewDto>(`/staff-pos/bookings/${bookingId}/checkout-preview`),
+  checkout: (bookingId: string, paymentMethod: 'CASH' | 'BANK_TRANSFER') =>
+    apiFetch(`/staff-pos/bookings/${bookingId}/checkout`, {
+      method: 'POST',
+      body: JSON.stringify({ paymentMethod }),
+    }),
 };

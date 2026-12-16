@@ -13,3 +13,16 @@ export const createWalkInSchema = z.object({
 });
 
 export type CreateWalkInDto = z.infer<typeof createWalkInSchema>;
+
+export const upsertAddonSchema = z.object({
+  addonId: z.string().uuid('Invalid add-on ID'),
+  quantity: z.number().int().min(0, 'Quantity must be >= 0'),
+});
+
+export type UpsertAddonDto = z.infer<typeof upsertAddonSchema>;
+
+export const checkoutSchema = z.object({
+  paymentMethod: z.enum(['CASH', 'BANK_TRANSFER']),
+});
+
+export type CheckoutDto = z.infer<typeof checkoutSchema>;

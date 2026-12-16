@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { CreateWalkInDto } from '@playzone/shared';
+import { CheckoutDto, CreateWalkInDto, UpsertAddonDto } from '@playzone/shared';
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SlotService } from '../bookings/slot.service';
@@ -50,6 +50,7 @@ export class StaffPosService {
           },
           orderBy: { startTime: 'asc' },
         },
+        addonItems: { include: { addonService: true } },
         payments: true,
       },
       orderBy: { createdAt: 'desc' },
@@ -105,7 +106,7 @@ export class StaffPosService {
       const suffix = randomBytes(2).toString('hex').toUpperCase();
       const bookingCode = `PZ-${datePart}-${suffix}`;
 
-      const booking = await tx.booking.create({
+      return tx.booking.create({
         data: {
           bookingCode,
           customerId: existingMember?.id ?? null,
@@ -143,8 +144,192 @@ export class StaffPosService {
           payments: true,
         },
       });
+    });
+  }
 
-      return booking;
+  async listAddons() {
+    return this.prisma.addonService.findMany({
+      where: { isActive: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async upsertAddon(bookingId: string, dto: UpsertAddonDto) {
+    return this.prisma.$transaction(async (tx) => {
+      const booking = await tx.booking.findUnique({ where: { id: bookingId } });
+      if (!booking) throw new NotFoundException('Booking not found');
+      if (booking.status !== 'CHECKED_IN') {
+        throw new BadRequestException('Add-ons can only be modified on CHECKED_IN bookings');
+      }
+
+      const addon = await tx.addonService.findUnique({ where: { id: dto.addonId } });
+      if (!addon || !addon.isActive) throw new NotFoundException('Add-on service not found');
+
+      if (dto.quantity === 0) {
+        await tx.bookingAddonItem.deleteMany({
+          where: { bookingId, addonServiceId: dto.addonId },
+        });
+      } else {
+        const lineTotal = addon.unitPrice * dto.quantity;
+        const existing = await tx.bookingAddonItem.findFirst({
+          where: { bookingId, addonServiceId: dto.addonId },
+        });
+        if (existing) {
+          await tx.bookingAddonItem.update({
+            where: { id: existing.id },
+            data: { quantity: dto.quantity, unitPrice: addon.unitPrice, lineTotal },
+          });
+        } else {
+          await tx.bookingAddonItem.create({
+            data: {
+              bookingId,
+              addonServiceId: dto.addonId,
+              quantity: dto.quantity,
+              unitPrice: addon.unitPrice,
+              lineTotal,
+            },
+          });
+        }
+      }
+
+      const agg = await tx.bookingAddonItem.aggregate({
+        where: { bookingId },
+        _sum: { lineTotal: true },
+      });
+      const addonSubtotal = agg._sum.lineTotal ?? 0;
+      const totalAmount = Math.max(
+        0,
+        booking.facilitySubtotal + addonSubtotal - booking.discountAmount,
+      );
+
+      return tx.booking.update({
+        where: { id: bookingId },
+        data: { addonSubtotal, totalAmount },
+        include: { addonItems: { include: { addonService: true } } },
+      });
+    });
+  }
+
+  async getCheckoutPreview(bookingId: string) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: bookingId },
+      include: {
+        payments: { where: { type: 'DEPOSIT', status: 'PAID' } },
+      },
+    });
+    if (!booking) throw new NotFoundException('Booking not found');
+
+    const grandTotal = Math.max(
+      0,
+      booking.facilitySubtotal + booking.addonSubtotal - booking.discountAmount,
+    );
+    const depositPaid = booking.payments.reduce((sum, p) => sum + p.amount, 0);
+    const finalAmountDue = Math.max(0, grandTotal - depositPaid);
+
+    return {
+      bookingId: booking.id,
+      bookingCode: booking.bookingCode,
+      facilitySubtotal: booking.facilitySubtotal,
+      addonSubtotal: booking.addonSubtotal,
+      discountAmount: booking.discountAmount,
+      grandTotal,
+      depositPaid,
+      finalAmountDue,
+    };
+  }
+
+  async checkout(bookingId: string, dto: CheckoutDto) {
+    return this.prisma.$transaction(async (tx) => {
+      const booking = await tx.booking.findUnique({
+        where: { id: bookingId },
+        include: {
+          payments: { where: { type: 'DEPOSIT', status: 'PAID' } },
+          customer: { include: { membershipTier: true } },
+        },
+      });
+      if (!booking) throw new NotFoundException('Booking not found');
+
+      const grandTotal = Math.max(
+        0,
+        booking.facilitySubtotal + booking.addonSubtotal - booking.discountAmount,
+      );
+      const depositPaid = booking.payments.reduce((sum, p) => sum + p.amount, 0);
+      const finalAmountDue = Math.max(0, grandTotal - depositPaid);
+      const now = new Date();
+
+      const updated = await tx.booking.updateMany({
+        where: { id: bookingId, status: 'CHECKED_IN' },
+        data: { status: 'COMPLETED', checkedOutAt: now, totalAmount: grandTotal },
+      });
+      if (updated.count === 0) {
+        throw new BadRequestException('Booking is not in CHECKED_IN status or already checked out');
+      }
+
+      await tx.payment.create({
+        data: {
+          bookingId,
+          type: 'FINAL_SETTLEMENT',
+          method: dto.paymentMethod,
+          status: 'PAID',
+          amount: finalAmountDue,
+          paidAt: now,
+        },
+      });
+
+      const datePart = this.todayUtc7().replace(/-/g, '');
+      const invoiceNumber = `INV-${datePart}-${randomBytes(2).toString('hex').toUpperCase()}`;
+
+      const invoice = await tx.invoice.create({
+        data: {
+          invoiceNumber,
+          bookingId,
+          facilityTotal: booking.facilitySubtotal,
+          addonTotal: booking.addonSubtotal,
+          discountTotal: booking.discountAmount,
+          depositPaid,
+          finalPaid: finalAmountDue,
+          grandTotal,
+        },
+      });
+
+      let earnedPoints = 0;
+      if (booking.customerId && booking.customer?.role === 'MEMBER') {
+        const multiplier = booking.customer.membershipTier?.pointMultiplier ?? 1.0;
+        earnedPoints = Math.floor((grandTotal / 10000) * multiplier);
+
+        if (earnedPoints > 0) {
+          await tx.pointTransaction.create({
+            data: {
+              userId: booking.customerId,
+              bookingId,
+              type: 'EARN',
+              points: earnedPoints,
+              description: `Đơn ${booking.bookingCode}`,
+            },
+          });
+
+          const earnedAgg = await tx.pointTransaction.aggregate({
+            where: { userId: booking.customerId, type: 'EARN' },
+            _sum: { points: true },
+          });
+          const lifetimeEarned = earnedAgg._sum.points ?? 0;
+
+          const bestTier = await tx.membershipTier.findFirst({
+            where: { minPoints: { lte: lifetimeEarned } },
+            orderBy: { minPoints: 'desc' },
+          });
+
+          await tx.user.update({
+            where: { id: booking.customerId },
+            data: {
+              loyaltyPoints: { increment: earnedPoints },
+              ...(bestTier ? { membershipTierId: bestTier.id } : {}),
+            },
+          });
+        }
+      }
+
+      return { invoice, earnedPoints };
     });
   }
 }
