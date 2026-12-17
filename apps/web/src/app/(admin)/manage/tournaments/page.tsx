@@ -1,6 +1,6 @@
-import { ComingSoon } from '@/components/layout/coming-soon';
+import { ManageTournamentsView } from '@/features/tournaments';
 
 /** UC-18 */
 export default function ManageTournamentsPage() {
-  return <ComingSoon screen="manageTournaments" />;
+  return <ManageTournamentsView />;
 }

@@ -122,5 +122,5 @@ lockSlot(@Body(new ZodValidationPipe(lockSlotSchema)) dto: LockSlotDto) {
 | `/api/v1/bookings`    | **Module scaffolded** | Availability grid (`UC-03`), slot lock & deposit confirm (`UC-04`), cancel (`UC-05`), reschedule (`UC-06`).                                                   |
 | `/api/v1/staff-pos`   | **Module scaffolded** | Walk-in booking (`UC-09`), check-in (`UC-10`), counter add-ons (`UC-11`), check-out & invoice (`UC-12`).                                                      |
 | `/api/v1/loyalty`     | **Module scaffolded** | Member tier & point redemption (`UC-07`), Admin tier & voucher management (`UC-17`).                                                                          |
-| `/api/v1/tournaments` | **Module scaffolded** | Public listing & registration (`UC-08`), staff court check-in (`UC-13`), Admin bulk-blocking (`UC-18`).                                                       |
+| `/api/v1/tournaments` | **Implemented**       | `GET /`, `/:id/registrations`, `/registrations/me` (`UC-08`); `/match-day`, `/registrations/:id/check-in` (`UC-13`); `GET /admin`, `POST /` (`UC-18`).        |
 | `/api/v1/reports`     | **Module scaffolded** | Revenue & facility utilization analytics + CSV/Excel/PDF export (`UC-20`).                                                                                    |
