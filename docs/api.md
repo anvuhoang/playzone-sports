@@ -118,7 +118,7 @@ lockSlot(@Body(new ZodValidationPipe(lockSlotSchema)) dto: LockSlotDto) {
 | `/api/v1/health`      | **Implemented**       | `GET /` — Verifies API uptime and PostgreSQL `SELECT 1` connectivity.                                                                                         |
 | `/api/v1/auth`        | **Implemented**       | `POST /register` (`UC-01`), `POST /login` (`UC-02`), `GET /me`, `PATCH /me`, `POST /change-password` (`UC-02`).                                               |
 | `/api/v1/payments`    | **Starter ready**     | `POST /payos/webhook` — Public HMAC-verified PayOS webhook confirming `DEPOSIT` / settlement payments; late or wrong-amount money is recorded, not confirmed. |
-| `/api/v1/facilities`  | **Starter ready**     | `GET /sports`, `GET /?sportSlug=...` (`UC-03`); add Admin CRUD, maintenance & pricing (`UC-14`..`UC-16`).                                                     |
+| `/api/v1/facilities`  | **Starter ready**     | `GET /sports`, `GET /?sportSlug=...` (`UC-03`); `/admin/sports`, `/admin/courts`, `/admin/maintenance` (`UC-14`, `UC-15`, Admin only); pricing (`UC-16`).     |
 | `/api/v1/bookings`    | **Module scaffolded** | Availability grid (`UC-03`), slot lock & deposit confirm (`UC-04`), cancel (`UC-05`), reschedule (`UC-06`).                                                   |
 | `/api/v1/staff-pos`   | **Module scaffolded** | Walk-in booking (`UC-09`), check-in (`UC-10`), counter add-ons (`UC-11`), check-out & invoice (`UC-12`).                                                      |
 | `/api/v1/loyalty`     | **Module scaffolded** | Member tier & point redemption (`UC-07`), Admin tier & voucher management (`UC-17`).                                                                          |

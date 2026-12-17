@@ -4,6 +4,27 @@
  * it is.
  */
 const VIETNAMESE: Record<string, string> = {
+  // Courts and maintenance (UC-14, UC-15)
+  'Time must be on the hour, such as 06:00': 'Giờ phải là giờ chẵn, ví dụ 06:00',
+  'Date must be YYYY-MM-DD': 'Vui lòng chọn ngày',
+  'Sport name must be at least 2 characters': 'Tên môn phải có ít nhất 2 ký tự',
+  'Slug may only contain a-z, 0-9 and single hyphens':
+    'Đường dẫn chỉ gồm a-z, 0-9 và dấu gạch nối đơn',
+  'Court name must be at least 2 characters': 'Tên sân phải có ít nhất 2 ký tự',
+  'Code may only contain A-Z, 0-9 and single hyphens': 'Mã chỉ gồm A-Z, 0-9 và dấu gạch nối đơn',
+  'Please enter a court tier': 'Vui lòng nhập loại sân',
+  'Capacity must be at least 1': 'Sức chứa phải từ 1 trở lên',
+  'Closing time must be after opening time': 'Giờ đóng cửa phải sau giờ mở cửa',
+  'Please choose a sport': 'Vui lòng chọn môn',
+  'Please choose a court': 'Vui lòng chọn sân',
+  'End date cannot be before start date': 'Ngày kết thúc không được trước ngày bắt đầu',
+  'End time must be later than start time': 'Giờ kết thúc phải sau giờ bắt đầu',
+  'Sport not found': 'Không tìm thấy môn',
+  'Sport name or slug already exists': 'Tên môn hoặc đường dẫn đã tồn tại',
+  'Court code already exists': 'Mã sân đã tồn tại',
+  'A court is booked as a whole; capacity must be 1': 'Sân được đặt nguyên sân, sức chứa phải là 1',
+  'Maintenance cannot start in the past': 'Lịch bảo trì không được bắt đầu trong quá khứ',
+  'Maintenance block not found': 'Không tìm thấy lịch bảo trì',
   // Shared Zod schemas
   'Full name must be at least 2 characters': 'Họ tên phải có ít nhất 2 ký tự',
   'Invalid email format': 'Email không đúng định dạng',
@@ -36,6 +57,13 @@ const BLOCK_REASONS: Record<string, string> = { maintenance: 'bảo trì', tourn
 
 /** Messages that carry a time, a date or a count. */
 const VIETNAMESE_PATTERNS: [RegExp, (...parts: string[]) => string][] = [
+  [/^Conflicts with bookings: (.+)$/, (codes) => `Trùng với đơn đặt sân: ${codes}`],
+  [
+    /^(.+) is already blocked for (.+) on (.+)$/,
+    (court, reason, date) =>
+      `${court} đã bị khóa để ${BLOCK_REASONS[reason] ?? reason} ngày ${date}`,
+  ],
+  [/^The period must not be longer than (\d+) days$/, (n) => `Khoảng thời gian tối đa ${n} ngày`],
   [/^Facility is open from (.+) to (.+)$/, (from, to) => `Sân mở cửa từ ${from} đến ${to}`],
   [/^No price is configured for (.+) at (.+)$/, (date, at) => `Chưa có giá cho ${at} ngày ${date}`],
   [/^Only (\d+) places left at (.+)$/, (count, at) => `Chỉ còn ${count} chỗ lúc ${at}`],
