@@ -1,6 +1,6 @@
-import { ComingSoon } from '@/components/layout/coming-soon';
+import { MembershipView } from '@/features/loyalty';
 
 /** UC-07 */
 export default function MembershipPage() {
-  return <ComingSoon screen="membership" />;
+  return <MembershipView />;
 }
