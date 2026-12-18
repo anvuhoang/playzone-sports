@@ -14,7 +14,8 @@ export class FacilitiesService {
 
   listFacilities(sportSlug?: string) {
     return this.prisma.facility.findMany({
-      where: sportSlug ? { sport: { slug: sportSlug } } : undefined,
+      // Retired courts and sports (UC-14) are only listed for admins.
+      where: { status: { not: 'INACTIVE' }, sport: { isActive: true, slug: sportSlug } },
       include: { sport: true },
       orderBy: { code: 'asc' },
     });

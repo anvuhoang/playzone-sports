@@ -4,6 +4,27 @@
  * it is.
  */
 const VIETNAMESE: Record<string, string> = {
+  // Courts and maintenance (UC-14, UC-15)
+  'Time must be on the hour, such as 06:00': 'Giờ phải là giờ chẵn, ví dụ 06:00',
+  'Date must be YYYY-MM-DD': 'Vui lòng chọn ngày',
+  'Sport name must be at least 2 characters': 'Tên môn phải có ít nhất 2 ký tự',
+  'Slug may only contain a-z, 0-9 and single hyphens':
+    'Đường dẫn chỉ gồm a-z, 0-9 và dấu gạch nối đơn',
+  'Court name must be at least 2 characters': 'Tên sân phải có ít nhất 2 ký tự',
+  'Code may only contain A-Z, 0-9 and single hyphens': 'Mã chỉ gồm A-Z, 0-9 và dấu gạch nối đơn',
+  'Please enter a court tier': 'Vui lòng nhập loại sân',
+  'Capacity must be at least 1': 'Sức chứa phải từ 1 trở lên',
+  'Closing time must be after opening time': 'Giờ đóng cửa phải sau giờ mở cửa',
+  'Please choose a sport': 'Vui lòng chọn môn',
+  'Please choose a court': 'Vui lòng chọn sân',
+  'End date cannot be before start date': 'Ngày kết thúc không được trước ngày bắt đầu',
+  'End time must be later than start time': 'Giờ kết thúc phải sau giờ bắt đầu',
+  'Sport not found': 'Không tìm thấy môn',
+  'Sport name or slug already exists': 'Tên môn hoặc đường dẫn đã tồn tại',
+  'Court code already exists': 'Mã sân đã tồn tại',
+  'A court is booked as a whole; capacity must be 1': 'Sân được đặt nguyên sân, sức chứa phải là 1',
+  'Maintenance cannot start in the past': 'Lịch bảo trì không được bắt đầu trong quá khứ',
+  'Maintenance block not found': 'Không tìm thấy lịch bảo trì',
   // Shared Zod schemas
   'Full name must be at least 2 characters': 'Họ tên phải có ít nhất 2 ký tự',
   'Invalid email format': 'Email không đúng định dạng',
@@ -37,6 +58,22 @@ const VIETNAMESE: Record<string, string> = {
     'Khung giờ này chồng lên một mức giá đang hoạt động khác',
   'Facility is currently unavailable': 'Sân hiện không nhận đặt',
   'A court is booked as a whole; quantity must be 1': 'Sân được đặt nguyên sân, số lượng phải là 1',
+  // Tournaments (UC-08, UC-13, UC-18)
+  'Title must be at least 3 characters': 'Tên giải phải có ít nhất 3 ký tự',
+  'Organizer name must be at least 2 characters': 'Tên ban tổ chức phải có ít nhất 2 ký tự',
+  'Choose at least one court': 'Vui lòng chọn ít nhất một sân',
+  'Fee cannot be negative': 'Lệ phí không được âm',
+  'At least 2 participants are needed': 'Giải cần ít nhất 2 suất',
+  'A team can have at most 30 members': 'Mỗi đội tối đa 30 thành viên',
+  'Tournament not found': 'Không tìm thấy giải đấu',
+  'You are already registered for this tournament': 'Bạn đã đăng ký giải này rồi',
+  'Registration for this tournament is closed': 'Giải đã đóng đăng ký',
+  'This tournament is full': 'Giải đã hết suất',
+  'A tournament must start in the future': 'Giải đấu phải bắt đầu trong tương lai',
+  'Registration not found': 'Không tìm thấy lượt đăng ký',
+  'Check-in is only open on the days of the tournament':
+    'Chỉ điểm danh được trong những ngày diễn ra giải',
+  'This participant is already checked in': 'Người này đã được điểm danh',
   'Quantity must be a positive whole number': 'Số lượng phải là số nguyên dương',
   'This time slot has already started': 'Khung giờ này đã bắt đầu',
   'Internal server error': 'Máy chủ gặp lỗi',
@@ -48,6 +85,13 @@ const BLOCK_REASONS: Record<string, string> = { maintenance: 'bảo trì', tourn
 
 /** Messages that carry a time, a date or a count. */
 const VIETNAMESE_PATTERNS: [RegExp, (...parts: string[]) => string][] = [
+  [/^Conflicts with bookings: (.+)$/, (codes) => `Trùng với đơn đặt sân: ${codes}`],
+  [
+    /^(.+) is already blocked for (.+) on (.+)$/,
+    (court, reason, date) =>
+      `${court} đã bị khóa để ${BLOCK_REASONS[reason] ?? reason} ngày ${date}`,
+  ],
+  [/^The period must not be longer than (\d+) days$/, (n) => `Khoảng thời gian tối đa ${n} ngày`],
   [/^Facility is open from (.+) to (.+)$/, (from, to) => `Sân mở cửa từ ${from} đến ${to}`],
   [/^No price is configured for (.+) at (.+)$/, (date, at) => `Chưa có giá cho ${at} ngày ${date}`],
   [/^Only (\d+) places left at (.+)$/, (count, at) => `Chỉ còn ${count} chỗ lúc ${at}`],
@@ -59,6 +103,8 @@ const VIETNAMESE_PATTERNS: [RegExp, (...parts: string[]) => string][] = [
     /^Slot is blocked for (.+)$/,
     (reason) => `Khung giờ đang khóa để ${BLOCK_REASONS[reason] ?? reason}`,
   ],
+  [/^(.+) does not belong to the chosen sport$/, (court) => `${court} không thuộc môn đã chọn`],
+  [/^(.+) is not in use$/, (court) => `${court} hiện không hoạt động`],
   [/^String must contain at least (\d+) character\(s\)$/, (n) => `Cần ít nhất ${n} ký tự`],
   [/^String must contain at most (\d+) character\(s\)$/, (n) => `Tối đa ${n} ký tự`],
 ];
