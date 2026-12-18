@@ -1,6 +1,6 @@
-import { ComingSoon } from '@/components/layout/coming-soon';
+import { PricingRulesView } from '@/features/facilities';
 
 /** UC-16 */
 export default function PricingPage() {
-  return <ComingSoon screen="pricing" />;
+  return <PricingRulesView />;
 }
