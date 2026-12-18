@@ -79,6 +79,8 @@ const VIETNAMESE: Record<string, string> = {
   'Internal server error': 'Máy chủ gặp lỗi',
   // Web
   'Cannot reach the server. Please try again.': 'Không kết nối được máy chủ. Vui lòng thử lại.',
+  'Only bookings for today can be checked in': 'Chỉ nhận sân được đơn của hôm nay',
+  'Booking has changed, please reload': 'Đơn vừa thay đổi, vui lòng tải lại',
 };
 
 const BLOCK_REASONS: Record<string, string> = { maintenance: 'bảo trì', tournament: 'giải đấu' };
