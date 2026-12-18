@@ -3,8 +3,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { Modal } from '@/components/ui/modal';
 import { PageHeader } from '@/components/ui/page-header';
 import { Spinner } from '@/components/ui/spinner';
 import { Column, Table } from '@/components/ui/table';
@@ -19,8 +17,8 @@ import { TournamentForm } from './tournament-form';
 export function ManageTournamentsView() {
   const t = useT();
   const translateError = useTranslateError();
-  const [creating, setCreating] = useState(false);
-  const [created, setCreated] = useState(false);
+  // A new key empties the form after a tournament is scheduled.
+  const [created, setCreated] = useState(0);
 
   const sports = useSports();
   const tournaments = useQuery({
@@ -68,47 +66,32 @@ export function ManageTournamentsView() {
 
   return (
     <>
-      <PageHeader
-        title={t.screens.manageTournaments}
-        text={t.events.manageIntro}
-        actions={
-          <Button
-            disabled={sports.data.length === 0}
-            onClick={() => {
-              setCreated(false);
-              setCreating(true);
-            }}
-          >
-            {t.events.add}
-          </Button>
-        }
-      />
-      {created && (
+      <PageHeader title={t.screens.manageTournaments} text={t.events.manageIntro} />
+      {created > 0 && (
         <div className="mb-6">
           <Alert tone="success">{t.events.createdDone}</Alert>
         </div>
       )}
-      <Table
-        columns={columns}
-        rows={tournaments.data}
-        rowKey={(row) => row.id}
-        emptyText={t.events.noTournaments}
-      />
-
-      <Modal open={creating} title={t.events.add} onClose={() => setCreating(false)}>
-        {creating && (
-          <TournamentForm
-            sports={sports.data}
-            onCreated={() => {
-              setCreating(false);
-              setCreated(true);
-            }}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0">
+          <Table
+            columns={columns}
+            rows={tournaments.data}
+            rowKey={(row) => row.id}
+            emptyText={t.events.noTournaments}
           />
-        )}
-        <Button variant="ghost" className="mt-2 w-full" onClick={() => setCreating(false)}>
-          {t.events.cancel}
-        </Button>
-      </Modal>
+        </div>
+        <section className="border border-line bg-white p-5">
+          <h2 className="mb-4 text-lg font-semibold uppercase">{t.events.add}</h2>
+          {sports.data.length > 0 && (
+            <TournamentForm
+              key={created}
+              sports={sports.data}
+              onCreated={() => setCreated((count) => count + 1)}
+            />
+          )}
+        </section>
+      </div>
     </>
   );
 }

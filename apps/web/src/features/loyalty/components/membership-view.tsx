@@ -3,224 +3,227 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { UserRole } from '@playzone/shared';
-import { CheckCircle2 } from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/ui/page-header';
+import { Spinner } from '@/components/ui/spinner';
+import { Column, Table } from '@/components/ui/table';
 import { RequireRole } from '@/features/auth';
-import { loyaltyApi, RedeemResultDto } from '../api/loyalty.api';
+import { useLocale, useT, useTranslateError } from '@/i18n/locale-provider';
+import { formatDate, formatVnd } from '@/lib/format';
+import { useSession } from '@/lib/session';
+import { loyaltyApi } from '../api/loyalty.api';
 
-const REDEEM_OPTIONS = [
-  { points: 50, label: '50.000đ', sub: '50 điểm · hạn 30 ngày' },
-  { points: 100, label: '100.000đ', sub: '100 điểm · hạn 30 ngày' },
-  { points: 200, label: '200.000đ', sub: '200 điểm · hạn 30 ngày' },
-];
+const REDEEM_OPTIONS = [50, 100, 200];
+const POINT_VALUE_VND = 1000;
+const HEADING = 'mb-3 text-lg font-semibold uppercase';
 
+type Entry = Awaited<ReturnType<typeof loyaltyApi.getHistory>>['items'][number];
+
+/** The API writes point history in English; the two common lines are reworded for Vietnamese. */
+function inVietnamese(description: string) {
+  return description
+    .replace(/^Booking (\S+)$/, 'Đơn $1')
+    .replace(/^Redeemed (\d+) points for voucher (\S+)$/, 'Đổi $1 điểm lấy voucher $2')
+    .replace(/^Points used for booking (\S+)$/, 'Dùng điểm cho đơn $1')
+    .replace(/^Points returned for booking (\S+)$/, 'Hoàn điểm đơn $1');
+}
+
+/** UC-07: tier, points, rewards, the vouchers in hand and the point history. */
 export function MembershipView() {
+  const t = useT();
+  const { locale } = useLocale();
+  const translateError = useTranslateError();
+  const user = useSession()?.user;
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
-  const [lastRedeemed, setLastRedeemed] = useState<RedeemResultDto | null>(null);
 
   const overviewQuery = useQuery({
     queryKey: ['loyalty', 'overview'],
     queryFn: loyaltyApi.getOverview,
   });
-
+  const walletQuery = useQuery({ queryKey: ['loyalty', 'wallet'], queryFn: loyaltyApi.getWallet });
   const historyQuery = useQuery({
     queryKey: ['loyalty', 'history', page],
     queryFn: () => loyaltyApi.getHistory(page, 10),
   });
-
-  const redeemMutation = useMutation({
+  const redeem = useMutation({
     mutationFn: loyaltyApi.redeem,
-    onSuccess: (data) => {
-      setLastRedeemed(data);
-      queryClient.invalidateQueries({ queryKey: ['loyalty'] });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['loyalty'] }),
   });
 
   const overview = overviewQuery.data;
-  const progressPercent = overview?.nextTier
+  const tierName = (name: string) => (t.booking.tiers as Record<string, string>)[name] ?? name;
+  const number = (value: number) => value.toLocaleString('vi-VN');
+  const progress = overview?.nextTier
     ? Math.min(100, Math.round((overview.lifetimeEarnedPoints / overview.nextTier.minPoints) * 100))
     : 100;
 
+  const columns: Column<Entry>[] = [
+    { header: t.wallet.date, cell: (row) => formatDate(row.createdAt) },
+    {
+      header: t.wallet.detail,
+      cell: (row) => {
+        const text = row.description ?? '';
+        return locale === 'vi' ? inVietnamese(text) : text;
+      },
+    },
+    {
+      header: t.wallet.pointsColumn,
+      numeric: true,
+      cell: (row) => (row.points > 0 ? `+${row.points}` : row.points),
+    },
+  ];
+
+  const failed = overviewQuery.error ?? walletQuery.error ?? historyQuery.error;
+  const history = historyQuery.data;
+
   return (
     <RequireRole roles={[UserRole.MEMBER, UserRole.STAFF, UserRole.ADMIN]}>
-      <div className="min-h-screen bg-[#F2F1ED] text-[#0D0D0C]">
-        <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
-          {/* Header */}
-          <header className="space-y-1">
-            <h1 className="text-3xl font-extrabold uppercase tracking-wide">ĐIỂM VÀ VOUCHER</h1>
-            <p className="text-sm text-[#45433D]">Đổi điểm không làm bạn bị tụt hạng.</p>
-          </header>
+      <PageHeader title={t.wallet.title} text={t.wallet.intro} />
+      {failed && <Alert tone="error">{translateError(failed.message)}</Alert>}
 
-          {/* 1. Tier Card & Points Balance */}
-          {overviewQuery.isLoading ? (
-            <p className="text-sm text-[#45433D]">Đang tải thông tin hội viên...</p>
-          ) : overview ? (
-            <section className="grid gap-4 md:grid-cols-2">
-              {/* Left: Dark Gold Tier Card */}
-              <div className="flex min-h-[180px] flex-col justify-between border border-[#0D0D0C]/20 bg-gradient-to-br from-[#0D0D0C] via-[#261E10] to-[#6B5222] p-6 text-white">
-                <p className="text-xs font-bold uppercase tracking-widest text-[#C6AA72]">
-                  PLAYZONE CLUB
+      {!overview ? (
+        <Spinner />
+      ) : (
+        <section className="grid gap-4 md:grid-cols-2">
+          <div className="flex min-h-44 flex-col justify-between gap-4 bg-gradient-to-br from-ink via-ink to-gold-dark p-6 text-white shadow-lg">
+            <p className="text-xs font-bold uppercase tracking-widest text-gold">PlayZone Club</p>
+            <p className="text-3xl font-extrabold uppercase italic tracking-wider text-gold">
+              {tierName(overview.currentTier?.name ?? 'Standard')}
+            </p>
+            <div>
+              <p className="text-sm font-bold uppercase tracking-wide">
+                {user?.fullName ?? t.wallet.clubMember}
+              </p>
+              {overview.currentTier && (
+                <p className="text-xs text-white/80">
+                  {overview.currentTier.discountPercent}% {t.wallet.discount} ·{' '}
+                  {t.wallet.multiplier} x{overview.currentTier.pointMultiplier}
                 </p>
-                <p className="text-3xl font-extrabold italic uppercase tracking-wider text-[#C6AA72]">
-                  {overview.currentTier?.name ?? 'STANDARD'}
-                </p>
-                <div className="space-y-0.5">
-                  <p className="text-sm font-bold uppercase tracking-wide">HỘI VIÊN PLAYZONE</p>
-                  {overview.currentTier && (
-                    <p className="text-xs text-white/80">
-                      {overview.currentTier.discountPercent}% giảm · điểm x
-                      {overview.currentTier.pointMultiplier}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Right: Available Points & Progress */}
-              <div className="flex min-h-[180px] flex-col justify-between border border-[#0D0D0C]/20 bg-white p-6">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-[#45433D]">
-                    ĐIỂM ĐANG CÓ
-                  </p>
-                  <p className="mt-2 text-4xl font-extrabold tracking-tight">
-                    {overview.loyaltyPoints.toLocaleString('vi-VN')}
-                  </p>
-                  <p className="mt-1 text-sm text-[#45433D]">
-                    tương đương {(overview.loyaltyPoints * 1000).toLocaleString('vi-VN')}đ
-                  </p>
-                </div>
-
-                <div className="space-y-2 pt-4">
-                  <div className="h-2 w-full bg-[#0D0D0C]/10">
-                    <div
-                      className="h-full bg-[#C6AA72] transition-all"
-                      style={{ width: `${progressPercent}%` }}
-                    />
-                  </div>
-                  <p className="text-xs text-[#45433D]">
-                    {overview.nextTier
-                      ? `${overview.lifetimeEarnedPoints} / ${overview.nextTier.minPoints} · ${overview.pointsToNextTier} điểm nữa lên hạng ${overview.nextTier.name}`
-                      : `${overview.lifetimeEarnedPoints} điểm tích lũy · Đã đạt hạng cao nhất`}
-                  </p>
-                </div>
-              </div>
-            </section>
-          ) : null}
-
-          {/* 2. Redeem Points */}
-          <section className="space-y-4">
-            <h2 className="text-lg font-extrabold uppercase tracking-wide">ĐỔI ĐIỂM LẤY VOUCHER</h2>
-
-            <div className="grid gap-4 sm:grid-cols-3">
-              {REDEEM_OPTIONS.map((opt) => {
-                const disabled =
-                  redeemMutation.isPending || (overview?.loyaltyPoints ?? 0) < opt.points;
-                return (
-                  <div
-                    key={opt.points}
-                    className="flex flex-col justify-between border border-[#0D0D0C]/20 bg-white p-5"
-                  >
-                    <div>
-                      <p className="text-lg font-bold">{opt.label}</p>
-                      <p className="mt-1 text-sm text-[#45433D]">{opt.sub}</p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={disabled}
-                      onClick={() => redeemMutation.mutate({ points: opt.points })}
-                      className="mt-4 w-fit border border-[#0D0D0C] px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition hover:bg-[#0D0D0C] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      ĐỔI
-                    </button>
-                  </div>
-                );
-              })}
+              )}
             </div>
+          </div>
 
-            {redeemMutation.isError && (
-              <p className="text-sm text-red-700">{(redeemMutation.error as Error).message}</p>
-            )}
-
-            {lastRedeemed && (
-              <div className="flex items-center gap-3 border border-[#6B5222] bg-white p-4 text-sm">
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#6B5222]" />
-                <div>
-                  Đã tạo voucher: <strong className="font-mono">{lastRedeemed.voucher.code}</strong>{' '}
-                  (trị giá {lastRedeemed.voucher.discountValue.toLocaleString('vi-VN')}đ). Hạn dùng
-                  đến {new Date(lastRedeemed.voucher.validTo).toLocaleDateString('vi-VN')}.
-                </div>
-              </div>
-            )}
-          </section>
-
-          {/* 3. Point History Table */}
-          <section className="space-y-4">
-            <h2 className="text-lg font-extrabold uppercase tracking-wide">LỊCH SỬ ĐIỂM</h2>
-
-            <div className="overflow-x-auto border border-[#0D0D0C]/20 bg-white">
-              <table className="w-full border-collapse text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[#0D0D0C]/20 text-xs font-bold uppercase tracking-wider text-[#45433D]">
-                    <th className="px-4 py-3">NGÀY</th>
-                    <th className="px-4 py-3">NỘI DUNG</th>
-                    <th className="px-4 py-3 text-right">ĐIỂM</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#0D0D0C]/15">
-                  {historyQuery.isLoading ? (
-                    <tr>
-                      <td colSpan={3} className="px-4 py-4 text-[#45433D]">
-                        Đang tải lịch sử điểm...
-                      </td>
-                    </tr>
-                  ) : historyQuery.data?.items.length === 0 ? (
-                    <tr>
-                      <td colSpan={3} className="px-4 py-4 text-[#45433D]">
-                        Chưa có giao dịch điểm nào.
-                      </td>
-                    </tr>
-                  ) : (
-                    historyQuery.data?.items.map((tx) => (
-                      <tr key={tx.id}>
-                        <td className="whitespace-nowrap px-4 py-3 text-[#45433D]">
-                          {new Date(tx.createdAt).toLocaleDateString('vi-VN')}
-                        </td>
-                        <td className="px-4 py-3">{tx.description}</td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right font-semibold">
-                          {tx.points >= 0 ? `+${tx.points}` : tx.points}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+          <div className="flex min-h-44 flex-col justify-between gap-4 border border-line bg-white p-6">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-muted">
+                {t.wallet.balance}
+              </p>
+              <p className="mt-1 text-4xl font-semibold tabular-nums">
+                {number(overview.loyaltyPoints)}
+              </p>
+              <p className="text-sm text-muted">
+                {t.wallet.worth} {formatVnd(overview.loyaltyPoints * POINT_VALUE_VND)}
+              </p>
             </div>
-
-            {historyQuery.data && historyQuery.data.meta.totalPages > 1 && (
-              <div className="flex items-center justify-end gap-2 text-xs font-bold uppercase">
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => p - 1)}
-                  className="border border-[#0D0D0C]/20 bg-white px-3 py-1.5 disabled:opacity-40"
-                >
-                  Trước
-                </button>
-                <span className="px-2 text-[#45433D]">
-                  Trang {page} / {historyQuery.data.meta.totalPages}
-                </span>
-                <button
-                  type="button"
-                  disabled={page >= historyQuery.data.meta.totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                  className="border border-[#0D0D0C]/20 bg-white px-3 py-1.5 disabled:opacity-40"
-                >
-                  Sau
-                </button>
+            <div>
+              <div className="h-1.5 bg-ink/10">
+                <div className="h-full bg-gold" style={{ width: `${progress}%` }} />
               </div>
-            )}
-          </section>
+              <p className="mt-2 text-xs text-muted">
+                {overview.nextTier
+                  ? `${overview.lifetimeEarnedPoints} / ${overview.nextTier.minPoints} · ${overview.pointsToNextTier} ${t.wallet.toNext} ${tierName(overview.nextTier.name)}`
+                  : `${overview.lifetimeEarnedPoints} ${t.wallet.earned} · ${t.wallet.topTier}`}
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="mt-8">
+        <h2 className={HEADING}>{t.wallet.redeemTitle}</h2>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {REDEEM_OPTIONS.map((points) => (
+            <div key={points} className="border border-line bg-white p-5">
+              <p className="text-lg font-semibold">{formatVnd(points * POINT_VALUE_VND)}</p>
+              <p className="text-sm text-muted">
+                {points} {t.wallet.points} · {t.wallet.validDays}
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                className="mt-3"
+                disabled={redeem.isPending || (overview?.loyaltyPoints ?? 0) < points}
+                onClick={() => redeem.mutate({ points })}
+              >
+                {t.wallet.redeem}
+              </Button>
+            </div>
+          ))}
         </div>
-      </div>
+        <div className="mt-3 empty:hidden">
+          {redeem.error && <Alert tone="error">{translateError(redeem.error.message)}</Alert>}
+          {redeem.data && (
+            <Alert tone="success">
+              {t.wallet.created} <b>{redeem.data.voucher.code}</b>
+            </Alert>
+          )}
+        </div>
+      </section>
+
+      <section className="mt-8">
+        <h2 className={HEADING}>{t.wallet.wallet}</h2>
+        {walletQuery.data?.length === 0 && (
+          <p className="text-sm text-muted">{t.wallet.noVouchers}</p>
+        )}
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {walletQuery.data?.map((voucher) => (
+            <li key={voucher.code} className="flex border border-dashed border-line bg-white">
+              <span className="flex w-24 flex-none items-center justify-center bg-gold/30 p-2 text-center text-sm font-bold">
+                {voucher.discountType === 'PERCENTAGE'
+                  ? `${voucher.discountValue}%`
+                  : formatVnd(voucher.discountValue)}
+              </span>
+              <div className="min-w-0 p-3">
+                <p className="truncate font-semibold">{voucher.code}</p>
+                <p className="text-xs text-muted">
+                  {t.wallet.until} {formatDate(voucher.validTo)}
+                  {voucher.maxDiscount !== null &&
+                    `, ${t.wallet.upTo} ${formatVnd(voucher.maxDiscount)}`}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mt-8">
+        <h2 className={HEADING}>{t.wallet.history}</h2>
+        {!history ? (
+          <Spinner />
+        ) : (
+          <Table
+            columns={columns}
+            rows={history.items}
+            rowKey={(row) => row.id}
+            emptyText={t.wallet.noHistory}
+          />
+        )}
+        {history && history.meta.totalPages > 1 && (
+          <div className="mt-3 flex items-center justify-end gap-3 text-xs font-semibold">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page <= 1}
+              onClick={() => setPage(page - 1)}
+            >
+              {t.wallet.previous}
+            </Button>
+            <span className="text-muted">
+              {t.wallet.page} {page} / {history.meta.totalPages}
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page >= history.meta.totalPages}
+              onClick={() => setPage(page + 1)}
+            >
+              {t.wallet.next}
+            </Button>
+          </div>
+        )}
+      </section>
     </RequireRole>
   );
 }

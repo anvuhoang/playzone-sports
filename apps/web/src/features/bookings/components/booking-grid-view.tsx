@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   HourAvailability,
   MAX_BOOKING_LINES,
@@ -12,8 +12,8 @@ import {
 } from '@playzone/shared';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { PageHeader } from '@/components/ui/page-header';
 import { Spinner } from '@/components/ui/spinner';
+import { Band, Crumb, PAGE, TextCards } from '@/features/public/parts';
 import { useT, useTranslateError } from '@/i18n/locale-provider';
 import { formatVnd, todayInVietnam } from '@/lib/format';
 import { useSession } from '@/lib/session';
@@ -33,9 +33,28 @@ const STATE_STYLE: Record<SlotState, string> = {
   CLOSED: 'border-dashed border-line text-muted',
 };
 
+/** The dictionary key of a sport's facts, from its address-bar name. */
+const infoKey = (slug: string) =>
+  (slug === 'mini-football' ? 'miniFootball' : slug) as
+    | 'badminton'
+    | 'pickleball'
+    | 'miniFootball'
+    | 'tennis'
+    | 'basketball'
+    | 'volleyball'
+    | 'swimming';
+
 const shortPrice = (price: number) => `${price / 1000}k`;
 
-export function BookingGridView() {
+export function BookingGridView({
+  initialSport,
+  initialDate,
+  initialTime,
+}: {
+  initialSport?: string;
+  initialDate?: string;
+  initialTime?: string;
+}) {
   const t = useT();
   const names = useBookingNames();
   const translate = useTranslateError();
@@ -43,8 +62,14 @@ export function BookingGridView() {
   const session = useSession();
   const queryClient = useQueryClient();
 
-  const [date, setDate] = useState(todayInVietnam);
-  const [slug, setSlug] = useState<string | null>(null);
+  // A date from the address bar is used only if it is a real one that has not passed.
+  const [date, setDate] = useState(() => {
+    const today = todayInVietnam();
+    return initialDate && /^\d{4}-\d{2}-\d{2}$/.test(initialDate) && initialDate >= today
+      ? initialDate
+      : today;
+  });
+  const [slug, setSlug] = useState<string | null>(initialSport ?? null);
   /** "facilityId|HH:mm" of every chosen hour. */
   const [chosen, setChosen] = useState<string[]>([]);
   const [swimmers, setSwimmers] = useState(1);
@@ -58,6 +83,15 @@ export function BookingGridView() {
   const sport = sports.find((item) => item.slug === slug) ?? sports[0];
   const pool = sport?.bookingUnit === 'LANE_SESSION';
   const quantity = pool ? swimmers : 1;
+
+  // Coming from the home page search, the grid opens at the hour that was asked for.
+  const ready = Boolean(sport);
+  useEffect(() => {
+    if (!ready || !initialTime) return;
+    const column = document.querySelector<HTMLElement>(`th[data-time="${initialTime}"]`);
+    const box = column?.closest<HTMLElement>('.overflow-x-auto');
+    if (column && box) box.scrollLeft = column.offsetLeft - box.clientWidth / 2;
+  }, [ready, initialTime]);
 
   // Hours taken by someone else since they were chosen drop out of the selection.
   const lines = (sport?.facilities ?? []).flatMap((facility) =>
@@ -111,113 +145,135 @@ export function BookingGridView() {
   const notMember = Boolean(session && session.user.role !== UserRole.MEMBER);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8">
-      <PageHeader
-        title={t.booking.title}
-        text={t.booking.intro}
-        actions={<BookingSteps current={1} />}
-      />
+    <>
+      <header className="border-b border-line bg-white">
+        <div className={`${PAGE} py-7`}>
+          <Crumb name={t.header.book} />
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h1 className="text-3xl font-semibold uppercase">{t.booking.title}</h1>
+            <BookingSteps current={1} />
+          </div>
+        </div>
+      </header>
+      <div className={`${PAGE} py-8`}>
+        <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t.booking.date}>
+          {[...new Set([...upcomingDates(7), date])].map((day) => (
+            <button
+              key={day}
+              type="button"
+              aria-pressed={day === date}
+              onClick={() => choose({ date: day })}
+              className="min-w-20 border border-line bg-white px-3 py-2 text-center aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+            >
+              <span className="block text-xs font-bold uppercase">{names.weekday(day)}</span>
+              <span className="text-xl font-semibold tabular-nums">{Number(day.slice(8))}</span>
+            </button>
+          ))}
+        </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t.booking.date}>
-        {upcomingDates(7).map((day) => (
-          <button
-            key={day}
-            type="button"
-            aria-pressed={day === date}
-            onClick={() => choose({ date: day })}
-            className="min-w-20 border border-line bg-white px-3 py-2 text-center aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
-          >
-            <span className="block text-xs font-bold uppercase">{names.weekday(day)}</span>
-            <span className="text-xl font-semibold tabular-nums">{Number(day.slice(8))}</span>
-          </button>
-        ))}
+        {query.isPending && <Spinner />}
+        {query.error && (
+          <div className="mt-6">
+            <Alert tone="error">{translate(query.error.message)}</Alert>
+          </div>
+        )}
+
+        {sport && (
+          <>
+            <div
+              className="mt-5 flex gap-7 overflow-x-auto border-b border-line"
+              role="group"
+              aria-label={t.booking.sport}
+            >
+              {sports.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={item.id === sport.id}
+                  onClick={() => choose({ slug: item.slug })}
+                  className="-mb-px whitespace-nowrap border-b-2 border-transparent py-3 text-xs font-bold uppercase tracking-widest aria-pressed:border-ink"
+                >
+                  {names.sport(item)} <span className="opacity-60">{item.facilities.length}</span>
+                </button>
+              ))}
+            </div>
+
+            <SportBanner sport={sport} />
+
+            {pool && (
+              <label className="mt-4 flex items-center gap-3 text-sm font-semibold">
+                {t.booking.swimmers}
+                <input
+                  type="number"
+                  min={1}
+                  max={sport.facilities[0].maxCapacity}
+                  value={swimmers}
+                  onChange={(event) =>
+                    setSwimmers(Math.max(1, Math.floor(Number(event.target.value)) || 1))
+                  }
+                  className="min-h-10 w-24 border border-line bg-white px-3"
+                />
+              </label>
+            )}
+
+            <Legend />
+            <Grid
+              sport={sport}
+              chosen={lines.map((l) => `${l.facility.id}|${l.hour.startTime}`)}
+              quantity={quantity}
+              onToggle={toggle}
+              highlight={initialTime}
+            />
+            <p className="mt-2 text-sm text-muted">{t.booking.gridHint}</p>
+
+            <div
+              className={`mt-4 flex flex-wrap items-center gap-x-8 gap-y-3 bg-ink px-5 py-4 text-white ${lines.length > 0 ? 'sticky bottom-0 z-10' : ''}`}
+            >
+              <p className="mr-auto">
+                <span className="block text-xs uppercase tracking-widest text-gold">
+                  {t.booking.selection}
+                </span>
+                <span className="font-semibold">
+                  {lines.length === 0
+                    ? t.booking.nothingSelected
+                    : `${lines.length} ${t.booking.hoursUnit} · ${names.day(date)}`}
+                </span>
+              </p>
+              <Amount label={t.booking.courtFee} value={formatVnd(subtotal)} />
+              <Amount
+                label={t.booking.deposit}
+                value={formatVnd(Math.round(subtotal * depositRate))}
+              />
+              <Button
+                variant="gold"
+                disabled={lines.length === 0 || notMember || hold.isPending}
+                onClick={review}
+              >
+                {session === null ? t.booking.loginToBook : t.booking.review}
+              </Button>
+            </div>
+            <div className="mt-3 space-y-2">
+              {notMember && <Alert tone="info">{t.booking.membersOnly}</Alert>}
+              {hold.error && <Alert tone="error">{translate(hold.error.message)}</Alert>}
+            </div>
+
+            <FreeCourts sports={sports} />
+          </>
+        )}
       </div>
 
-      {query.isPending && <Spinner />}
-      {query.error && (
-        <div className="mt-6">
-          <Alert tone="error">{translate(query.error.message)}</Alert>
-        </div>
-      )}
-
-      {sport && (
-        <>
-          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={t.booking.sport}>
-            {sports.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={item.id === sport.id}
-                onClick={() => choose({ slug: item.slug })}
-                className="border border-line bg-white px-4 py-2 text-sm font-semibold aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
-              >
-                {names.sport(item)} <span className="opacity-60">{item.facilities.length}</span>
-              </button>
-            ))}
-          </div>
-
-          <SportBanner sport={sport} />
-
-          {pool && (
-            <label className="mt-4 flex items-center gap-3 text-sm font-semibold">
-              {t.booking.swimmers}
-              <input
-                type="number"
-                min={1}
-                max={sport.facilities[0].maxCapacity}
-                value={swimmers}
-                onChange={(event) =>
-                  setSwimmers(Math.max(1, Math.floor(Number(event.target.value)) || 1))
-                }
-                className="min-h-10 w-24 border border-line bg-white px-3"
-              />
-            </label>
-          )}
-
-          <Legend />
-          <Grid
-            sport={sport}
-            chosen={lines.map((l) => `${l.facility.id}|${l.hour.startTime}`)}
-            quantity={quantity}
-            onToggle={toggle}
-          />
-          <p className="mt-2 text-sm text-muted">{t.booking.gridHint}</p>
-
-          <div
-            className={`mt-4 flex flex-wrap items-center gap-x-8 gap-y-3 bg-ink px-5 py-4 text-white ${lines.length > 0 ? 'sticky bottom-0 z-10' : ''}`}
-          >
-            <p className="mr-auto">
-              <span className="block text-xs uppercase tracking-widest text-gold">
-                {t.booking.selection}
-              </span>
-              <span className="font-semibold">
-                {lines.length === 0
-                  ? t.booking.nothingSelected
-                  : `${lines.length} ${t.booking.hoursUnit} · ${names.day(date)}`}
-              </span>
-            </p>
-            <Amount label={t.booking.courtFee} value={formatVnd(subtotal)} />
-            <Amount
-              label={t.booking.deposit}
-              value={formatVnd(Math.round(subtotal * depositRate))}
-            />
-            <Button
-              variant="gold"
-              disabled={lines.length === 0 || notMember || hold.isPending}
-              onClick={review}
-            >
-              {session === null ? t.booking.loginToBook : t.booking.review}
-            </Button>
-          </div>
-          <div className="mt-3 space-y-2">
-            {notMember && <Alert tone="info">{t.booking.membersOnly}</Alert>}
-            {hold.error && <Alert tone="error">{translate(hold.error.message)}</Alert>}
-          </div>
-
-          <FreeCourts sports={sports} />
-        </>
-      )}
-    </div>
+      <Band eyebrow={t.pages.goodToKnow} title={t.pages.beforePay} white>
+        <TextCards items={t.pages.payCards} />
+      </Band>
+      <Band eyebrow={t.pages.questions} title={t.pages.aboutBooking}>
+        {t.pages.bookFaq.map(([question, answer]) => (
+          <details key={question} className="accordion border-b border-line py-4">
+            <summary className="cursor-pointer font-semibold">{question}</summary>
+            <p className="mt-2">{answer}</p>
+          </details>
+        ))}
+      </Band>
+    </>
   );
 }
 
@@ -250,10 +306,17 @@ function SportBanner({ sport }: { sport: SportAvailability }) {
       )}
       <div className="p-5">
         <h2 className="text-2xl font-semibold uppercase">{names.sport(sport)}</h2>
+        <p className="mt-1 text-white/80">{t.pages.bookInfo[infoKey(sport.slug)]?.text}</p>
         <dl className="mt-4 flex flex-wrap gap-x-10 gap-y-2">
           <div>
             <dt className="text-xs uppercase tracking-widest text-white/60">{t.booking.courts}</dt>
             <dd className="text-lg font-semibold">{sport.facilities.length}</dd>
+          </div>
+          <div>
+            <dt className="text-xs uppercase tracking-widest text-white/60">{t.pages.setting}</dt>
+            <dd className="text-lg font-semibold">
+              {t.pages.bookInfo[infoKey(sport.slug)]?.setting}
+            </dd>
           </div>
           <div>
             <dt className="text-xs uppercase tracking-widest text-white/60">
@@ -300,11 +363,13 @@ function Grid({
   chosen,
   quantity,
   onToggle,
+  highlight,
 }: {
   sport: SportAvailability;
   chosen: string[];
   quantity: number;
   onToggle: (key: string) => void;
+  highlight?: string;
 }) {
   const t = useT();
   const names = useBookingNames();
@@ -363,7 +428,12 @@ function Grid({
               {t.booking.court}
             </th>
             {times.map((time) => (
-              <th key={time} scope="col" className="text-xs font-semibold tabular-nums">
+              <th
+                key={time}
+                scope="col"
+                data-time={time}
+                className={`text-xs font-semibold tabular-nums ${time === highlight ? 'bg-gold/30' : ''}`}
+              >
                 {time}
               </th>
             ))}
@@ -377,6 +447,9 @@ function Grid({
                 className="sticky left-0 z-[1] whitespace-nowrap bg-white px-2 text-left text-sm"
               >
                 {names.court(facility.name)}
+                <span className="block text-xs font-normal text-muted">
+                  {t.pages.bookInfo[infoKey(sport.slug)]?.court || facility.tier}
+                </span>
               </th>
               {times.map((time) => (
                 <td key={time}>
@@ -406,6 +479,9 @@ function FreeCourts({ sports }: { sports: SportAvailability[] }) {
 
   return (
     <section className="mt-10">
+      <p className="text-xs font-bold uppercase tracking-widest text-gold-dark">
+        {t.pages.atGlance}
+      </p>
       <h2 className="text-lg font-semibold uppercase">{t.booking.freeByHour}</h2>
       <div className="mt-3 overflow-x-auto border border-line bg-white">
         <table className="w-full text-center text-sm tabular-nums">
@@ -432,8 +508,17 @@ function FreeCourts({ sports }: { sports: SportAvailability[] }) {
                     f.hours.some((h) => h.startTime === time && h.state === 'AVAILABLE'),
                   ).length;
                   return (
-                    <td key={time} className={free === 0 ? 'text-muted' : 'font-semibold'}>
-                      {free}
+                    <td
+                      key={time}
+                      className={`font-semibold ${
+                        free === 0
+                          ? 'bg-danger/10'
+                          : free / sport.facilities.length < 0.6
+                            ? 'bg-gold/30'
+                            : 'bg-success/10'
+                      }`}
+                    >
+                      {sport.bookingUnit === 'LANE_SESSION' ? (free ? '✓' : '×') : free}
                     </td>
                   );
                 })}

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { UserRole } from '@playzone/shared';
 import { LanguageSwitcher } from '@/components/layout/language-switcher';
 import { Logo } from '@/components/layout/logo';
@@ -9,14 +10,9 @@ import { isOfficePath, MEMBER_LINKS } from '@/components/layout/navigation';
 import { useSignOut } from '@/components/layout/use-sign-out';
 import { Avatar } from '@/components/ui/avatar';
 import { buttonClass } from '@/components/ui/button';
+import { ScrollProgress } from '@/components/motion';
 import { useT } from '@/i18n/locale-provider';
 import { useSession } from '@/lib/session';
-
-const PUBLIC_LINKS = [
-  { href: '/book', label: 'book' },
-  { href: '/membership', label: 'membership' },
-  { href: '/tournaments', label: 'tournaments' },
-] as const;
 
 const MENU_ITEM = 'block px-4 py-2.5 text-left text-sm font-semibold hover:bg-stone';
 
@@ -25,10 +21,27 @@ export function SiteHeader() {
   const pathname = usePathname();
   const signOut = useSignOut();
   const t = useT();
+  const onHome = pathname === '/';
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 40);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
 
   if (isOfficePath(pathname)) return null;
 
   const role = session?.user.role;
+  const publicLinks = [
+    { href: '/sports', text: t.header.sports },
+    { href: '/book', text: t.header.book },
+    { href: '/courts', text: t.pages.map },
+    { href: '/club', text: t.header.membership },
+    { href: '/events', text: t.header.tournaments },
+    { href: '/policies', text: t.header.policies },
+  ];
   const accountLinks = [
     ...(role === UserRole.STAFF || role === UserRole.ADMIN
       ? [{ href: '/pos', text: t.header.pos }]
@@ -38,25 +51,42 @@ export function SiteHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-30 bg-ink text-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 sm:px-8">
+    // On the home page the header lies over the photo until the page is scrolled.
+    <header
+      className={`top-0 z-30 w-full text-white transition-all duration-500 ${
+        onHome ? 'fixed' : 'sticky'
+      } ${onHome && !scrolled ? 'bg-transparent lg:py-4' : 'bg-ink/95 backdrop-blur-md'}`}
+    >
+      <ScrollProgress />
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 sm:px-8">
         <Logo />
 
-        <nav className="order-last flex w-full gap-6 text-xs font-bold uppercase tracking-widest md:order-none md:w-auto">
-          {PUBLIC_LINKS.map((link) => (
+        <nav className="order-last flex w-full gap-x-4 gap-y-1 overflow-x-auto text-[11px] font-bold uppercase tracking-wider lg:order-none lg:w-auto lg:flex-wrap lg:flex-1 lg:justify-center lg:gap-x-6 lg:text-xs lg:tracking-widest">
+          {publicLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               aria-current={pathname === link.href ? 'page' : undefined}
-              className="py-1 hover:text-gold aria-[current=page]:text-gold"
+              className="underline-grow whitespace-nowrap py-1 hover:text-gold aria-[current=page]:text-gold"
             >
-              {t.header[link.label]}
+              {link.text}
             </Link>
           ))}
         </nav>
 
         <div className="ml-auto flex min-h-10 items-center gap-3">
           <LanguageSwitcher />
+          {session === null && (
+            <Link
+              href="/login"
+              className="text-xs font-bold uppercase tracking-widest hover:text-gold"
+            >
+              {t.header.login}
+            </Link>
+          )}
+          <Link href="/book" className={`wipe hidden sm:inline-flex ${buttonClass('light', 'sm')}`}>
+            {t.header.bookNow}
+          </Link>
           {session && (
             // The key closes the menu when the page changes.
             <details key={pathname} className="relative">
@@ -81,22 +111,6 @@ export function SiteHeader() {
                 </button>
               </div>
             </details>
-          )}
-          {session === null && (
-            <>
-              <Link
-                href="/login"
-                className="text-xs font-bold uppercase tracking-widest hover:text-gold"
-              >
-                {t.header.login}
-              </Link>
-              <Link
-                href="/register"
-                className={`hidden sm:inline-flex ${buttonClass('light', 'sm')}`}
-              >
-                {t.header.register}
-              </Link>
-            </>
           )}
         </div>
       </div>

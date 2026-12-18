@@ -13,6 +13,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Column, Table } from '@/components/ui/table';
 import { Tag } from '@/components/ui/tag';
 import { useZodForm } from '@/features/auth';
+import { sportPhoto, useBookingNames } from '@/features/bookings';
 import { useT, useTranslateError } from '@/i18n/locale-provider';
 import { formatVnd } from '@/lib/format';
 import { useSession } from '@/lib/session';
@@ -72,6 +73,7 @@ function RegisterForm({
 export function TournamentsView() {
   const t = useT();
   const translateError = useTranslateError();
+  const names = useBookingNames();
   const session = useSession();
   const [selected, setSelected] = useState<OpenTournament | null>(null);
   const [registered, setRegistered] = useState(false);
@@ -127,43 +129,46 @@ export function TournamentsView() {
             <p className="text-sm text-muted">{t.events.noOpen}</p>
           </Card>
         )}
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {open.data.map((tournament) => {
             const joined = myIds.has(tournament.id);
             const full = tournament.placesLeft === 0;
+            const taken = tournament.maxParticipants - tournament.placesLeft;
+            const photo = sportPhoto(tournament.sport.slug);
             return (
-              <Card key={tournament.id} className="flex flex-col gap-4">
+              <Card key={tournament.id} className="flex flex-col gap-3">
+                {photo && <img src={photo} alt="" className="aspect-[4/3] w-full object-cover" />}
                 <div>
                   <p className="text-xs font-bold uppercase tracking-widest text-gold-dark">
-                    {tournament.sport.name}
+                    {names.sport(tournament.sport)}
                   </p>
                   <h3 className="mt-1 text-lg font-semibold">{tournament.title}</h3>
                   {tournament.description && (
                     <p className="mt-1 text-sm text-muted">{tournament.description}</p>
                   )}
                 </div>
-                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-                  <dt className="text-muted">{t.events.date}</dt>
-                  <dd>
-                    <DateRange {...tournament} />
-                  </dd>
-                  <dt className="text-muted">{t.events.fee}</dt>
-                  <dd>
-                    {tournament.registrationFee > 0
-                      ? formatVnd(tournament.registrationFee)
-                      : t.events.free}
-                  </dd>
-                  <dt className="text-muted">{t.events.placesLeft}</dt>
-                  <dd className="tabular-nums">
-                    {tournament.placesLeft} / {tournament.maxParticipants}
-                  </dd>
-                  <dt className="text-muted">{t.events.organizer}</dt>
-                  <dd>
-                    {tournament.organizerName} · {tournament.organizerPhone}
-                  </dd>
-                </dl>
+                <p className="text-sm">
+                  <DateRange {...tournament} /> ·{' '}
+                  {tournament.registrationFee > 0
+                    ? formatVnd(tournament.registrationFee)
+                    : t.events.free}
+                </p>
+                <div>
+                  <div className="h-1.5 bg-ink/10">
+                    <div
+                      className="h-full bg-gold"
+                      style={{ width: `${(taken / tournament.maxParticipants) * 100}%` }}
+                    />
+                  </div>
+                  <p className="mt-1.5 text-xs tabular-nums text-muted">
+                    {t.events.placesLeft}: {tournament.placesLeft} / {tournament.maxParticipants}
+                  </p>
+                </div>
+                <p className="text-xs text-muted">
+                  {tournament.organizerName} · {tournament.organizerPhone}
+                </p>
                 <Button
-                  className="mt-auto self-start"
+                  className="mt-auto w-full"
                   disabled={!isMember || joined || full}
                   onClick={() => {
                     setRegistered(false);

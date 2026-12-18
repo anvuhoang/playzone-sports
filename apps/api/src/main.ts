@@ -23,6 +23,7 @@ async function bootstrap() {
   app.enableCors({
     origin: config.getOrThrow<string>('CORS_ORIGIN'),
     credentials: true,
+    exposedHeaders: ['Content-Disposition'],
   });
 
   const swaggerConfig = new DocumentBuilder()

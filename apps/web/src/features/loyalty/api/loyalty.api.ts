@@ -46,7 +46,16 @@ export interface RedeemResultDto {
   remainingPoints: number;
 }
 
+export interface WalletVoucherDto {
+  code: string;
+  discountType: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountValue: number;
+  maxDiscount: number | null;
+  validTo: string;
+}
+
 export const loyaltyApi = {
+  getWallet: () => apiFetch<WalletVoucherDto[]>('/loyalty/vouchers'),
   getOverview: () => apiFetch<MembershipOverviewDto>('/loyalty/me'),
   getHistory: (page = 1, limit = 10) =>
     apiFetch<PointHistoryResponseDto>(`/loyalty/history?page=${page}&limit=${limit}`),

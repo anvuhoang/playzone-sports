@@ -4,5 +4,8 @@ export * from './schemas/auth.schema';
 export * from './schemas/tournament.schema';
 export * from './schemas/booking.schema';
 export * from './schemas/loyalty.schema';
+export * from './schemas/loyalty-admin.schema';
 export * from './schemas/staff-pos.schema';
 export * from './schemas/pricing.schema';
+export * from './schemas/staff.schema';
+export * from './schemas/report.schema';

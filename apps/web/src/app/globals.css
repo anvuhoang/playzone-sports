@@ -12,6 +12,7 @@
   --color-warning: #7a5a12;
   --color-danger: #9b2c1f;
   --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
@@ -19,5 +20,287 @@
   h2,
   h3 {
     font-stretch: 112%;
+  }
+}
+
+/* The court plan on /courts. */
+.court-plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 720px;
+  font-family: Archivo, sans-serif;
+}
+.court-plan .ct {
+  fill: #1b1b19;
+  stroke: #b9b6ad;
+  stroke-width: 0.3;
+  transition:
+    fill 0.35s,
+    stroke 0.35s;
+}
+.court-plan .ln,
+.court-plan .net {
+  fill: none;
+  stroke: #77746c;
+  stroke-width: 0.22;
+  transition: stroke 0.35s;
+}
+.court-plan .net {
+  stroke-width: 0.45;
+}
+.court-plan .hall {
+  fill: none;
+  stroke: #8e8b83;
+  stroke-width: 0.55;
+}
+.court-plan .zone {
+  fill: none;
+  stroke: #4a4843;
+  stroke-width: 0.3;
+  stroke-dasharray: 1.2 1;
+}
+.court-plan .rm {
+  fill: #191917;
+  stroke: #8e8b83;
+  stroke-width: 0.4;
+}
+.court-plan .bay {
+  stroke: #4a4843;
+  stroke-width: 0.3;
+}
+.court-plan .road {
+  stroke: #4a4843;
+  stroke-width: 0.6;
+}
+.court-plan .gate {
+  fill: none;
+  stroke: #c6aa72;
+  stroke-width: 0.6;
+}
+.court-plan .zn {
+  fill: #cfccc3;
+  font-size: 2.5px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+}
+.court-plan .rt {
+  fill: #f2f1ed;
+  font-size: 2.9px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.court-plan .rs {
+  fill: #a8a49b;
+  font-size: 2.3px;
+  text-anchor: middle;
+}
+.court-plan .dot {
+  fill: #121211;
+  stroke: none;
+}
+.court-plan .id {
+  fill: #f2f1ed;
+  font-size: 3px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.court-plan .pl {
+  cursor: pointer;
+  outline: none;
+}
+.court-plan .pl:hover .ct,
+.court-plan .pl:focus-visible .ct {
+  stroke: #c6aa72;
+  stroke-width: 0.6;
+}
+.court-plan .pl.on .ct {
+  fill: #c6aa72;
+  stroke: #c6aa72;
+}
+.court-plan .pl.on .ln,
+.court-plan .pl.on .net {
+  stroke: #4c3f22;
+}
+.court-plan .pl.on .dot {
+  fill: #0d0d0c;
+}
+
+/* Movement and photo treatment, from the UI design. */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  /* One grade for every photograph, so they read as a set. QR codes are not touched. */
+  img[src^='/photos/'],
+  img[src^='/sports/'] {
+    filter: saturate(0.62) contrast(1.07) brightness(0.94);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes line-up {
+  from {
+    transform: translateY(108%);
+  }
+}
+
+.rise {
+  animation: rise 0.8s var(--ease-out-expo) both;
+}
+.line-up {
+  display: block;
+  animation: line-up 1.6s var(--ease-out-expo) both;
+}
+
+.zoom img {
+  transition:
+    transform 1.4s var(--ease-out-expo),
+    filter 1s;
+}
+.zoom:hover img {
+  transform: scale(1.08);
+  filter: saturate(1) contrast(1.05);
+}
+
+/* A button that fills with gold from the left. */
+.wipe {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.wipe::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-out-expo);
+}
+.wipe:hover {
+  color: var(--color-ink);
+  border-color: var(--color-gold);
+}
+.wipe:hover::after {
+  transform: scaleX(1);
+}
+
+.underline-grow {
+  position: relative;
+}
+.underline-grow::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 100%;
+  bottom: -2px;
+  height: 1px;
+  background: var(--color-gold);
+  transition: right 0.5s var(--ease-out-expo);
+}
+.underline-grow:hover::after,
+.underline-grow[aria-current='page']::after {
+  right: 0;
+}
+
+.topline {
+  position: relative;
+}
+.topline::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 100%;
+  height: 1px;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+.topline:hover::before {
+  transform: scaleX(1);
+}
+
+/* The hero's progress marks: the current one fills while its photo is up. */
+.slide-mark::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  height: 1px;
+  width: 0;
+  background: var(--color-gold);
+}
+.slide-mark[aria-pressed='true']::after {
+  width: 100%;
+  transition: width 6s linear;
+}
+
+.accordion summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  list-style: none;
+}
+.accordion summary::after {
+  content: '+';
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1;
+  transition: transform 0.5s var(--ease-out-expo);
+}
+.accordion[open] summary::after {
+  transform: rotate(45deg);
+}
+.accordion[open] p {
+  animation: rise 0.7s var(--ease-out-expo);
+}
+
+/* Content waiting to be revealed is only hidden when a script can bring it back. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .rv {
+    opacity: 0;
+    transform: translateY(40px);
+    transition:
+      opacity 1.3s var(--ease-out-expo),
+      transform 1.3s var(--ease-out-expo);
+  }
+  .rv.in {
+    opacity: 1;
+    transform: none;
+  }
+  .rv .frame {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 1.5s var(--ease-out-expo);
+  }
+  .rv .frame img {
+    transform: scale(1.18);
+    transition: transform 2.2s var(--ease-out-expo);
+  }
+  .rv.in .frame {
+    clip-path: inset(0);
+  }
+  .rv.in .frame img {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

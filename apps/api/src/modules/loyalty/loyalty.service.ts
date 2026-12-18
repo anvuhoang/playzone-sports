@@ -48,6 +48,39 @@ export class LoyaltyService {
     };
   }
 
+  /**
+   * UC-07: the vouchers a member can use now. Public codes are listed for everyone; a reward code
+   * (RWD-) is listed only for the member whose points paid for it.
+   */
+  async getWallet(userId: string) {
+    const now = new Date();
+    const redeemed = await this.prisma.pointTransaction.findMany({
+      where: { userId, type: 'REDEEM', description: { contains: 'voucher RWD-' } },
+      select: { description: true },
+    });
+    const ownCodes = redeemed.flatMap(({ description }) => description?.match(/RWD-\w+/) ?? []);
+
+    const vouchers = await this.prisma.promotionVoucher.findMany({
+      where: {
+        isActive: true,
+        validFrom: { lte: now },
+        validTo: { gte: now },
+        OR: [{ NOT: { code: { startsWith: 'RWD-' } } }, { code: { in: ownCodes } }],
+      },
+      orderBy: { validTo: 'asc' },
+    });
+
+    return vouchers
+      .filter((voucher) => voucher.usageLimit === null || voucher.usedCount < voucher.usageLimit)
+      .map(({ code, discountType, discountValue, maxDiscount, validTo }) => ({
+        code,
+        discountType,
+        discountValue,
+        maxDiscount,
+        validTo,
+      }));
+  }
+
   async getPointHistory(userId: string, page = 1, limit = 20) {
     const safePage = Math.max(1, page);
     const safeLimit = Math.min(100, Math.max(1, limit));

@@ -17,7 +17,7 @@ export interface PosBookingDto {
     bookingDate: string;
     startTime: string;
     endTime: string;
-    facility: { id: string; name: string; sport?: { name: string } };
+    facility: { id: string; name: string; sport?: { name: string; slug: string } };
   }[];
   addonItems?: {
     id: string;
