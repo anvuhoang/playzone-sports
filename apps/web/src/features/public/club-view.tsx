@@ -36,15 +36,18 @@ export function ClubView() {
   // Month by month, because a higher tier earns points faster (UC-07).
   const tierAt = (points: number) => [...list].reverse().find((tier) => points >= tier.minPoints);
   let points = 0;
+  let saved = 0;
   for (let month = 0; month < 12; month += 1) {
-    points += Math.floor((spend / 10_000) * (tierAt(points)?.pointMultiplier ?? 1));
+    const tier = tierAt(points);
+    saved += (spend * (tier?.discountPercent ?? 0)) / 100;
+    points += Math.floor((spend / 10_000) * (tier?.pointMultiplier ?? 1));
   }
   const reached = tierAt(points);
   const results = reached
     ? [
         [t.pages.perMonth, formatVnd(spend)],
         [t.pages.tierAfter, tierName(reached.name)],
-        [t.pages.saved, formatVnd((spend * 12 * reached.discountPercent) / 100)],
+        [t.pages.saved, formatVnd(saved)],
         [t.pages.pointsYear, points.toLocaleString('vi-VN')],
       ]
     : [];
@@ -84,8 +87,11 @@ export function ClubView() {
         {tiers.error && <Alert tone="error">{translateError(tiers.error.message)}</Alert>}
         {tiers.isPending && <Spinner />}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {list.map((tier) => (
-            <div key={tier.id} className="topline border border-line bg-white p-5">
+          {list.map((tier, index) => (
+            <div
+              key={tier.id}
+              className={`topline border border-line bg-white p-5 ${index === 2 ? 'border-t-4 border-t-gold' : ''}`}
+            >
               <h3 className="font-semibold">{tierName(tier.name)}</h3>
               <p className="text-5xl font-semibold">{tier.discountPercent}%</p>
               <p className="text-xs text-muted">{t.pages.offFees}</p>
@@ -99,6 +105,7 @@ export function ClubView() {
                   {t.pages.pointsTimes}
                   {tier.pointMultiplier}
                 </li>
+                <li>{t.pages.perks[index]}</li>
               </ul>
             </div>
           ))}

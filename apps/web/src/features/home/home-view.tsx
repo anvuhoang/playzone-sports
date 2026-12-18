@@ -35,7 +35,7 @@ const SPORT_TILES = [
 const STEP_PHOTOS = ['/sports/tennis.jpg', '/sports/pickleball.jpg', '/photos/vol2.jpg'];
 
 function Photo({ src, className = '' }: { src: string; className?: string }) {
-  return <img src={src} alt="" loading="lazy" className={`object-cover ${className}`} />;
+  return <img src={src} alt="" className={`object-cover ${className}`} />;
 }
 
 export function HomeView() {
@@ -60,6 +60,7 @@ function Hero() {
   const [sport, setSport] = useState<string>('badminton');
   const [date, setDate] = useState(todayInVietnam);
   const photos = useRef<HTMLDivElement>(null);
+  const [time, setTime] = useState('18:00');
 
   useScroll(() => {
     if (!photos.current || prefersCalm() || window.scrollY > window.innerHeight) return;
@@ -74,7 +75,7 @@ function Hero() {
 
   function find(event: FormEvent) {
     event.preventDefault();
-    router.push(`/book?sport=${sport}&date=${date}`);
+    router.push(`/book?sport=${sport}&date=${date}&time=${time}`);
   }
 
   const label =
@@ -134,6 +135,23 @@ function Hero() {
               onChange={(event) => setDate(event.target.value)}
               className={`${control} [color-scheme:dark]`}
             />
+          </label>
+          <label className={label}>
+            {t.pages.time}
+            <select
+              value={time}
+              onChange={(event) => setTime(event.target.value)}
+              className={control}
+            >
+              {Array.from(
+                { length: 16 },
+                (_, index) => `${String(index + 6).padStart(2, '0')}:00`,
+              ).map((hour) => (
+                <option key={hour} value={hour} className="text-ink">
+                  {hour}
+                </option>
+              ))}
+            </select>
           </label>
           <button
             type="submit"

@@ -159,6 +159,7 @@ export const en = {
             'Slots are sold by the hour between 06:00 and 22:00.',
             'Deposit is 30% off-peak and 50% if any hour is at peak.',
             'Member discounts and vouchers come off before the deposit is worked out. One voucher per booking.',
+            'A held slot waits 10 minutes for payment, then opens again.',
           ],
         },
         {
@@ -168,6 +169,8 @@ export const en = {
             '24 hours or more before start: your deposit is refunded by bank transfer.',
             'Less than 24 hours: the deposit is kept.',
             'Money that arrives after a hold has expired is refunded.',
+            'Refunds arrive within 3 working days.',
+            'If we close a court, you get a full refund or a new time of your choice.',
           ],
         },
         {
@@ -179,11 +182,12 @@ export const en = {
           ],
         },
         {
-          id: 'points',
-          title: 'Points and rewards',
+          id: 'checkin',
+          title: 'Check-in and payment',
           items: [
-            '10,000 VND spent earns 1 base point, awarded at check-out.',
-            '1 point is worth 1,000 VND. Points can cover at most half of a booking.',
+            'Show your booking code at reception 10 minutes early.',
+            'Rentals and drinks are added to your bill.',
+            'Pay the balance by cash, bank transfer or card.',
           ],
         },
         {
@@ -193,6 +197,9 @@ export const en = {
             'Non-marking shoes on indoor courts.',
             'Arrive 10 minutes early to check in.',
             'Swim caps are required in the pool.',
+            'Children under 12 need an adult in the pool.',
+            'No smoking or alcohol on the playing areas.',
+            'Damage to equipment is charged at replacement cost.',
           ],
         },
         {
@@ -201,6 +208,7 @@ export const en = {
           items: [
             'We keep your name, email and phone to manage bookings and points.',
             'Payments go through your bank and PayOS. We never see your banking password.',
+            'You can ask for your account to be closed at any time.',
           ],
         },
       ],
@@ -518,6 +526,105 @@ export const en = {
     page: 'Page',
   },
   pages: {
+    time: 'Time',
+    setting: 'Setting',
+    bookInfo: {
+      badminton: {
+        text: 'Indoor hall with sprung mats and even lighting.',
+        setting: 'Indoor',
+        court: 'Doubles',
+      },
+      pickleball: {
+        text: 'Cushioned acrylic courts under a roof.',
+        setting: 'Covered',
+        court: 'Doubles',
+      },
+      miniFootball: {
+        text: 'Artificial turf pitches with floodlights, in two sizes.',
+        setting: 'Outdoor',
+        court: '',
+      },
+      tennis: {
+        text: 'Outdoor courts, floodlit for evening play.',
+        setting: 'Outdoor',
+        court: 'Singles or doubles',
+      },
+      basketball: {
+        text: 'Full courts with glass backboards.',
+        setting: 'Indoor',
+        court: 'Full court',
+      },
+      volleyball: {
+        text: 'Indoor courts with adjustable net height.',
+        setting: 'Indoor',
+        court: '6-a-side',
+      },
+      swimming: {
+        text: 'A 25 m pool booked by session, up to 20 swimmers.',
+        setting: 'Outdoor',
+        court: 'Per swimmer',
+      },
+    },
+    atGlance: 'Today at a glance',
+    goodToKnow: 'Good to know',
+    beforePay: 'Before you pay',
+    payCards: [
+      ['Held for 10 minutes', 'Nobody else can take your hours while you pay.'],
+      [
+        'Deposit 30% or 50%',
+        '50% applies when any hour starts at 17:00 or later. The rest is paid at check-out.',
+      ],
+      [
+        'Free cancellation',
+        'Cancel 24 hours ahead and the deposit comes back to your bank account.',
+      ],
+    ],
+    aboutBooking: 'About booking',
+    bookFaq: [
+      [
+        'Do I need an account?',
+        'Yes. It keeps your codes, deposits and points in one place. Registering takes a minute.',
+      ],
+      [
+        'Can I book several hours or courts?',
+        'Yes. Tap each cell you want, then review them together.',
+      ],
+      [
+        'What if I arrive late?',
+        'The court is yours until the booked end time. It cannot be extended if someone follows you.',
+      ],
+      [
+        'I paid after the 10 minutes ran out.',
+        'The money is refunded to the account it came from.',
+      ],
+    ],
+    places: {
+      badminton: 'Hall A',
+      pickleball: 'Covered, beside Hall A',
+      miniFootball: 'North side, outdoor',
+      tennis: 'North-east corner',
+      basketball: 'Hall B',
+      volleyball: 'Hall C',
+      swimming: 'Centre, outdoor',
+    },
+    visit: [
+      ['Address', 'PlayZone Sports Complex, 12 Example Street, Thu Duc, Ho Chi Minh City'],
+      ['Opening hours', 'Every day, 06:00 to 22:00'],
+      [
+        'Arriving',
+        'Enter by the main gate and check in at reception. Motorbikes park on the right, cars on the left.',
+      ],
+      ['Contact', 'Hotline 1900 0000 · hello@playzone.example'],
+    ],
+    perks: [
+      'Online booking and history',
+      'Birthday voucher',
+      'Member tournaments first',
+      'Court held 15 minutes at the desk',
+    ],
+    policiesTitle: 'Booking policies',
+    policiesUpdated: 'Updated 1 December 2026',
+    needHelp: 'Need help?',
     planLabels: [] as string[][],
     home: 'Home',
     map: 'Court map',

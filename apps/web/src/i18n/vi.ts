@@ -159,6 +159,7 @@ export const vi: Dictionary = {
             'Sân được đặt theo giờ, từ 06:00 đến 22:00.',
             'Đặt cọc 30% giờ thường, 50% nếu có giờ cao điểm.',
             'Giảm giá hội viên và voucher được trừ trước khi tính cọc. Mỗi đơn một voucher.',
+            'Sân được giữ 10 phút chờ thanh toán, quá hạn sẽ mở lại.',
           ],
         },
         {
@@ -168,6 +169,8 @@ export const vi: Dictionary = {
             'Hủy trước 24 tiếng trở lên: được chuyển khoản hoàn cọc.',
             'Dưới 24 tiếng: mất tiền cọc.',
             'Tiền đến sau khi hết thời gian giữ chỗ sẽ được hoàn lại.',
+            'Tiền hoàn về trong 3 ngày làm việc.',
+            'Nếu sân đóng vì phía PlayZone, bạn được hoàn đủ hoặc chọn giờ khác.',
           ],
         },
         {
@@ -179,11 +182,12 @@ export const vi: Dictionary = {
           ],
         },
         {
-          id: 'points',
-          title: 'Điểm và đổi thưởng',
+          id: 'checkin',
+          title: 'Nhận sân và thanh toán',
           items: [
-            'Mỗi 10.000đ được 1 điểm, cộng khi trả sân.',
-            '1 điểm = 1.000đ. Điểm trả tối đa một nửa tiền sân.',
+            'Đưa mã đơn tại lễ tân, đến sớm 10 phút.',
+            'Tiền thuê đồ và nước được cộng vào hóa đơn.',
+            'Trả phần còn lại bằng tiền mặt, chuyển khoản hoặc thẻ.',
           ],
         },
         {
@@ -193,6 +197,9 @@ export const vi: Dictionary = {
             'Sân trong nhà dùng giày đế không để lại vết.',
             'Đến sớm 10 phút để nhận sân.',
             'Bắt buộc đội mũ bơi khi xuống hồ.',
+            'Trẻ dưới 12 tuổi xuống hồ cần người lớn đi kèm.',
+            'Không hút thuốc, không uống rượu bia trong khu sân.',
+            'Làm hỏng thiết bị phải bồi thường theo giá thay mới.',
           ],
         },
         {
@@ -201,6 +208,7 @@ export const vi: Dictionary = {
           items: [
             'Chúng tôi lưu tên, email và số điện thoại để quản lý đơn và điểm.',
             'Thanh toán qua ngân hàng của bạn và PayOS. Chúng tôi không bao giờ thấy mật khẩu ngân hàng.',
+            'Bạn có thể yêu cầu đóng tài khoản bất cứ lúc nào.',
           ],
         },
       ],
@@ -517,6 +525,96 @@ export const vi: Dictionary = {
     page: 'Trang',
   },
   pages: {
+    time: 'Giờ',
+    setting: 'Không gian',
+    bookInfo: {
+      badminton: {
+        text: 'Nhà thi đấu có thảm đàn hồi và ánh sáng đều.',
+        setting: 'Trong nhà',
+        court: 'Sân đôi',
+      },
+      pickleball: {
+        text: 'Sân acrylic êm chân, có mái che.',
+        setting: 'Có mái che',
+        court: 'Sân đôi',
+      },
+      miniFootball: {
+        text: 'Sân cỏ nhân tạo có đèn, gồm hai cỡ sân.',
+        setting: 'Ngoài trời',
+        court: '',
+      },
+      tennis: {
+        text: 'Sân ngoài trời, có đèn cho buổi tối.',
+        setting: 'Ngoài trời',
+        court: 'Đơn hoặc đôi',
+      },
+      basketball: {
+        text: 'Sân đủ kích thước, bảng rổ kính.',
+        setting: 'Trong nhà',
+        court: 'Sân đầy đủ',
+      },
+      volleyball: {
+        text: 'Sân trong nhà, lưới chỉnh được độ cao.',
+        setting: 'Trong nhà',
+        court: '6 người',
+      },
+      swimming: {
+        text: 'Hồ bơi 25 m đặt theo lượt, tối đa 20 người.',
+        setting: 'Ngoài trời',
+        court: 'Theo người',
+      },
+    },
+    atGlance: 'Hôm nay còn gì',
+    goodToKnow: 'Cần biết',
+    beforePay: 'Trước khi thanh toán',
+    payCards: [
+      ['Giữ chỗ 10 phút', 'Trong lúc bạn thanh toán, không ai đặt được giờ đó.'],
+      ['Cọc 30% hoặc 50%', '50% khi có giờ từ 17:00. Phần còn lại trả khi chơi xong.'],
+      ['Hủy miễn phí', 'Hủy trước 24 tiếng, tiền cọc về lại tài khoản ngân hàng.'],
+    ],
+    aboutBooking: 'Về việc đặt sân',
+    bookFaq: [
+      [
+        'Có cần tài khoản không?',
+        'Có. Tài khoản giữ mã đơn, tiền cọc và điểm của bạn một chỗ. Đăng ký mất khoảng một phút.',
+      ],
+      [
+        'Đặt nhiều giờ hoặc nhiều sân được không?',
+        'Được. Chạm vào từng ô muốn đặt rồi xem lại một lần.',
+      ],
+      [
+        'Đến trễ thì sao?',
+        'Sân vẫn là của bạn đến hết giờ đã đặt. Không kéo dài được nếu có người đặt sau.',
+      ],
+      ['Tôi chuyển khoản sau khi hết 10 phút.', 'Tiền được hoàn về tài khoản đã chuyển.'],
+    ],
+    places: {
+      badminton: 'Nhà A',
+      pickleball: 'Có mái, cạnh Nhà A',
+      miniFootball: 'Phía bắc, ngoài trời',
+      tennis: 'Góc đông bắc',
+      basketball: 'Nhà B',
+      volleyball: 'Nhà C',
+      swimming: 'Giữa khu, ngoài trời',
+    },
+    visit: [
+      ['Địa chỉ', 'Khu thể thao PlayZone, 12 Đường Ví Dụ, Thủ Đức, TP. Hồ Chí Minh'],
+      ['Giờ mở cửa', 'Tất cả các ngày, 06:00 đến 22:00'],
+      [
+        'Đường vào',
+        'Vào bằng cổng chính và nhận sân tại lễ tân. Xe máy gửi bên phải, ô tô bên trái.',
+      ],
+      ['Liên hệ', 'Hotline 1900 0000 · hello@playzone.example'],
+    ],
+    perks: [
+      'Đặt sân và xem lịch sử online',
+      'Voucher sinh nhật',
+      'Ưu tiên đăng ký giải',
+      'Quầy giữ sân thêm 15 phút',
+    ],
+    policiesTitle: 'Chính sách đặt sân',
+    policiesUpdated: 'Cập nhật ngày 01/12/2026',
+    needHelp: 'Cần hỗ trợ?',
     planLabels: [
       ['FOOTBALL 7-A-SIDE', 'SÂN BÓNG 7'],
       ['FOOTBALL 5-A-SIDE', 'SÂN BÓNG 5'],

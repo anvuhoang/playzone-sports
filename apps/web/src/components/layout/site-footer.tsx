@@ -27,7 +27,7 @@ export function SiteFooter() {
     {
       title: f.policies,
       links: t.site.policy.sections
-        .filter((section) => section.id !== 'points')
+        .filter((section) => section.id !== 'checkin')
         .map((section) => ({ href: `/policies#${section.id}`, text: section.title })),
     },
     {

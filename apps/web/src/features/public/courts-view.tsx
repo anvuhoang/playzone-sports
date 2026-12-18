@@ -90,7 +90,18 @@ export function CourtsView() {
                       : 'border-transparent hover:border-gold'
                   }`}
                 >
-                  <b className="text-sm uppercase tracking-wide">{names.sport(sport)}</b>
+                  <span>
+                    <b className="block text-sm uppercase tracking-wide">{names.sport(sport)}</b>
+                    <small className="text-white/60">
+                      {
+                        t.pages.places[
+                          (sport.slug === 'mini-football'
+                            ? 'miniFootball'
+                            : sport.slug) as keyof typeof t.pages.places
+                        ]
+                      }
+                    </small>
+                  </span>
                   <span className="text-xs text-white/70">
                     {sport.facilities.length} {t.pages.courtsWord}
                   </span>
@@ -120,6 +131,16 @@ export function CourtsView() {
             </div>
           </div>
         </div>
+        <dl className={`${PAGE} mt-8`}>
+          <div className="grid gap-6 border-t border-white/15 pt-6 sm:grid-cols-2 lg:grid-cols-4">
+            {t.pages.visit.map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-xs font-bold uppercase tracking-widest text-gold">{label}</dt>
+                <dd className="mt-2 text-sm">{value}</dd>
+              </div>
+            ))}
+          </div>
+        </dl>
       </div>
 
       <Band eyebrow={`${t.pages.now}, ${hourNow}`} title={t.pages.courtByCourt}>
