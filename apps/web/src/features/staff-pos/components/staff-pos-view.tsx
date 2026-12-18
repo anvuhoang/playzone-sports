@@ -270,6 +270,10 @@ export function StaffPosView() {
                   </tbody>
                 </table>
               </div>
+
+              {checkInMutation.isError && (
+                <p className="text-xs text-red-700">{(checkInMutation.error as Error).message}</p>
+              )}
             </section>
 
             <section className="h-fit border border-[#0D0D0C]/20 bg-white p-6 space-y-4">
@@ -531,6 +535,12 @@ export function StaffPosView() {
                     <span>Còn phải thu</span>
                     <span>{checkoutPreviewQuery.data.finalAmountDue.toLocaleString('vi-VN')}đ</span>
                   </div>
+                  {checkoutPreviewQuery.data.refundDue > 0 && (
+                    <div className="flex justify-between font-bold">
+                      <span>Hoàn lại khách</span>
+                      <span>{checkoutPreviewQuery.data.refundDue.toLocaleString('vi-VN')}đ</span>
+                    </div>
+                  )}
                 </div>
 
                 <div>

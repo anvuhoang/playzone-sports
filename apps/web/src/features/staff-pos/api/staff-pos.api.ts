@@ -48,6 +48,7 @@ export interface CheckoutPreviewDto {
   grandTotal: number;
   depositPaid: number;
   finalAmountDue: number;
+  refundDue: number;
 }
 
 export const staffPosApi = {

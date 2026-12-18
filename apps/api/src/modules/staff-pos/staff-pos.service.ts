@@ -59,8 +59,10 @@ export class StaffPosService {
   }
 
   async checkIn(bookingId: string) {
+    const today = new Date(`${this.todayUtc7()}T00:00:00.000Z`);
     const booking = await this.prisma.booking.findUnique({
       where: { id: bookingId },
+      include: { slots: true },
     });
 
     if (!booking) throw new NotFoundException('Booking not found');
@@ -69,13 +71,19 @@ export class StaffPosService {
         `Only CONFIRMED bookings can be checked in (current: ${booking.status})`,
       );
     }
+    if (!booking.slots.some((slot) => slot.bookingDate.getTime() === today.getTime())) {
+      throw new BadRequestException('Only bookings for today can be checked in');
+    }
 
-    return this.prisma.booking.update({
+    // The status is checked again in the write: the booking may have been cancelled meanwhile.
+    const { count } = await this.prisma.booking.updateMany({
+      where: { id: bookingId, status: 'CONFIRMED' },
+      data: { status: 'CHECKED_IN', checkedInAt: new Date() },
+    });
+    if (count === 0) throw new BadRequestException('Booking has changed, please reload');
+
+    return this.prisma.booking.findUniqueOrThrow({
       where: { id: bookingId },
-      data: {
-        status: 'CHECKED_IN',
-        checkedInAt: new Date(),
-      },
       include: {
         customer: { select: { id: true, fullName: true, phone: true } },
         slots: { include: { facility: true } },
@@ -156,6 +164,7 @@ export class StaffPosService {
 
   async upsertAddon(bookingId: string, dto: UpsertAddonDto) {
     return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Booking" WHERE id = ${bookingId} FOR UPDATE`;
       const booking = await tx.booking.findUnique({ where: { id: bookingId } });
       if (!booking) throw new NotFoundException('Booking not found');
       if (booking.status !== 'CHECKED_IN') {
@@ -235,11 +244,13 @@ export class StaffPosService {
       grandTotal,
       depositPaid,
       finalAmountDue,
+      refundDue: Math.max(0, depositPaid - grandTotal),
     };
   }
 
   async checkout(bookingId: string, dto: CheckoutDto) {
     return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Booking" WHERE id = ${bookingId} FOR UPDATE`;
       const booking = await tx.booking.findUnique({
         where: { id: bookingId },
         include: {
@@ -275,6 +286,20 @@ export class StaffPosService {
           paidAt: now,
         },
       });
+
+      const refundDue = Math.max(0, depositPaid - grandTotal);
+      if (refundDue > 0) {
+        await tx.payment.create({
+          data: {
+            bookingId,
+            type: 'REFUND',
+            method: dto.paymentMethod,
+            status: 'PAID',
+            amount: refundDue,
+            paidAt: now,
+          },
+        });
+      }
 
       const datePart = this.todayUtc7().replace(/-/g, '');
       const invoiceNumber = `INV-${datePart}-${randomBytes(2).toString('hex').toUpperCase()}`;
