@@ -4,6 +4,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
@@ -69,17 +70,19 @@ export class BookingsService {
       customerId,
       dto.slots.map((slot) => ({ ...slot, date: dto.date })),
     );
-    return this.detail(customerId, held!.id);
+    return this.view(customerId, held!.id);
   }
 
   async detail(customerId: string, id: string): Promise<BookingView> {
-    return toBookingView(await this.owned(this.prisma, customerId, id));
+    await this.syncPayments({ id, customerId });
+    return this.view(customerId, id);
   }
 
   async list(customerId: string, query: ListBookingsDto): Promise<BookingPage> {
     const { scope, page, limit } = query;
     const now = new Date();
 
+    await this.syncPayments({ customerId });
     // Prisma cannot order by a booking's first slot, so one member's bookings are sorted here.
     const bookings = await this.prisma.booking.findMany({
       where: this.scopeWhere(customerId, scope),
@@ -197,7 +200,7 @@ export class BookingsService {
       if (result !== 'CONFIRMED') throw new ConflictException('Your hold has expired');
     }
 
-    return { booking: await this.detail(customerId, booking.id), checkoutUrl };
+    return { booking: await this.view(customerId, booking.id), checkoutUrl };
   }
 
   async cancel(customerId: string, id: string, confirmForfeit: boolean): Promise<BookingView> {
@@ -262,7 +265,7 @@ export class BookingsService {
     });
 
     await this.cancelLinks(payments);
-    return this.detail(customerId, id);
+    return this.view(customerId, id);
   }
 
   /** Moves a paid booking to other hours or courts of the same sport, keeping its length. */
@@ -394,7 +397,35 @@ export class BookingsService {
         return null;
       });
     }
-    return { ...amounts, booking: await this.detail(customerId, id), checkoutUrl };
+    return { ...amounts, booking: await this.view(customerId, id), checkoutUrl };
+  }
+
+  private async view(customerId: string, id: string): Promise<BookingView> {
+    return toBookingView(await this.owned(this.prisma, customerId, id));
+  }
+
+  /**
+   * Asks PayOS about unpaid links, so a payment is recorded even when the webhook cannot reach this
+   * server (on a developer's machine, for one). The answer comes from PayOS, never from the browser.
+   */
+  private async syncPayments(booking: Prisma.BookingWhereInput) {
+    if (!this.payos.isConfigured()) return;
+    const pending = await this.prisma.payment.findMany({
+      where: { status: 'PENDING', paymentLinkId: { not: null }, booking },
+    });
+    for (const payment of pending) {
+      try {
+        const link = await this.payos.getPaymentLink(Number(payment.orderCode));
+        if (link.status !== 'PAID') continue;
+        await this.confirmation.confirm({
+          orderCode: payment.orderCode!,
+          amount: link.amountPaid,
+          reference: link.transactions[0]?.reference ?? 'PAYOS',
+        });
+      } catch (error) {
+        this.logger.warn(`Could not check order ${payment.orderCode}: ${(error as Error).message}`);
+      }
+    }
   }
 
   private scopeWhere(
@@ -527,14 +558,20 @@ export class BookingsService {
     expiresAt?: Date,
   ): Promise<string> {
     const webUrl = this.config.get<string>('CORS_ORIGIN', 'http://localhost:3000').split(',')[0];
-    const link = await this.payos.createPaymentLink({
+    const request = {
       orderCode,
       amount,
-      // PayOS limits the description to 25 characters.
-      description: booking.bookingCode.replaceAll('-', '').slice(0, 25),
+      // At most 9 characters for banks not linked through PayOS: "P" + month, day and number.
+      description: `P${booking.bookingCode.replaceAll('-', '').slice(-8)}`,
       returnUrl: `${webUrl}${path}`,
       cancelUrl: `${webUrl}${path}`,
       ...(expiresAt ? { expiredAt: Math.floor(expiresAt.getTime() / 1000) } : {}),
+    };
+    const link = await this.payos.createPaymentLink(request).catch((error: Error) => {
+      this.logger.error(`PayOS refused order ${orderCode}: ${error.message}`);
+      throw new ServiceUnavailableException(
+        'PayOS could not create the payment. Please try again.',
+      );
     });
     await this.prisma.payment.update({
       where: { orderCode: BigInt(orderCode) },

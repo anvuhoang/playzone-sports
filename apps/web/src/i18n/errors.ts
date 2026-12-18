@@ -91,6 +91,8 @@ const VIETNAMESE: Record<string, string> = {
     'Chỉ đổi được đơn đã xác nhận, trước giờ chơi ít nhất 24 tiếng',
   'You can only move to a court of the same sport': 'Chỉ đổi được sang sân cùng môn',
   'A rescheduled booking must keep the same number of hours': 'Đổi lịch phải giữ nguyên số giờ',
+  'PayOS could not create the payment. Please try again.':
+    'PayOS chưa tạo được thanh toán. Vui lòng thử lại.',
   // Web
   'Cannot reach the server. Please try again.': 'Không kết nối được máy chủ. Vui lòng thử lại.',
   'Only bookings for today can be checked in': 'Chỉ nhận sân được đơn của hôm nay',

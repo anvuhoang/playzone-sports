@@ -257,6 +257,44 @@ describe('member bookings (PostgreSQL)', () => {
     expect((await service.detail(memberId, booking.id)).slots[0].startTime).toBe('09:00');
   });
 
+  it('confirms a PayOS payment by asking PayOS, without the webhook', async () => {
+    const configured = jest.spyOn(payos, 'isConfigured').mockReturnValue(true);
+    const create = jest.spyOn(payos, 'createPaymentLink').mockResolvedValue({
+      paymentLinkId: `${run}-link`,
+      checkoutUrl: 'https://pay.example.test/checkout',
+      qrCode: 'qr',
+    } as Awaited<ReturnType<PayosService['createPaymentLink']>>);
+    const status = jest.spyOn(payos, 'getPaymentLink');
+    const answer = (state: string, amountPaid: number) =>
+      status.mockResolvedValue({
+        status: state,
+        amountPaid,
+        transactions: [],
+      } as unknown as Awaited<ReturnType<PayosService['getPaymentLink']>>);
+
+    try {
+      answer('PENDING', 0);
+      const held = await hold(nextDate());
+      const { checkoutUrl } = await service.confirm(memberId, {
+        bookingId: held.id,
+        pointsToRedeem: 0,
+      });
+      expect(checkoutUrl).toBe('https://pay.example.test/checkout');
+      expect(create.mock.calls[0][0].description).toHaveLength(9);
+      await expect(service.detail(memberId, held.id)).resolves.toMatchObject({ status: 'LOCKED' });
+
+      answer('PAID', 30_000);
+      await expect(service.detail(memberId, held.id)).resolves.toMatchObject({
+        status: 'CONFIRMED',
+        depositPaid: 30_000,
+      });
+    } finally {
+      configured.mockReturnValue(false);
+      create.mockRestore();
+      status.mockRestore();
+    }
+  });
+
   it('lists upcoming bookings and history apart', async () => {
     const upcoming = await service.list(memberId, { scope: 'upcoming', page: 1, limit: 2 });
     expect(upcoming.items).toHaveLength(2);
