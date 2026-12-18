@@ -42,6 +42,27 @@ const VIETNAMESE: Record<string, string> = {
   'Deposit rate must be between 0 and 1': 'Tỷ lệ cọc phải từ 0 đến 1',
   'Deposit must be between 0 and 100%': 'Tỷ lệ cọc phải từ 0 đến 100%',
   'End time must be after start time': 'Giờ kết thúc phải sau giờ bắt đầu',
+  'Invalid membership tier': 'Hạng hội viên không hợp lệ',
+  'Minimum points must be a whole number': 'Điểm tối thiểu phải là số nguyên',
+  'Minimum points cannot be negative': 'Điểm tối thiểu không được âm',
+  'Discount percentage must be a whole number': 'Phần trăm giảm giá phải là số nguyên',
+  'Discount percentage must be between 0 and 100': 'Phần trăm giảm giá phải từ 0 đến 100',
+  'Points multiplier must be greater than 0': 'Hệ số điểm phải lớn hơn 0',
+  'Points multiplier cannot exceed 10': 'Hệ số điểm tối đa là 10',
+  'Tier minimum points must strictly increase from tier to tier':
+    'Mốc điểm phải tăng dần giữa các hạng hội viên',
+  'Voucher code must be 3–32 uppercase letters, digits, hyphens, or underscores':
+    'Mã voucher gồm 3–32 ký tự chữ hoa, số, gạch ngang hoặc gạch dưới',
+  'Discount value must be a whole number': 'Giá trị giảm phải là số nguyên',
+  'Discount value must be greater than 0': 'Giá trị giảm phải lớn hơn 0',
+  'Percentage discount cannot exceed 100': 'Giảm theo phần trăm không được vượt quá 100%',
+  'Invalid start date': 'Ngày bắt đầu không hợp lệ',
+  'Invalid end date': 'Ngày kết thúc không hợp lệ',
+  'End date must be after start date': 'Ngày kết thúc phải sau ngày bắt đầu',
+  'End date must not be before start date': 'Ngày kết thúc không được trước ngày bắt đầu',
+  'Must be a whole number': 'Phải là số nguyên',
+  'Must be greater than 0': 'Phải lớn hơn 0',
+  'Cannot be negative': 'Không được âm',
   // API
   'Validation failed': 'Dữ liệu chưa hợp lệ',
   'Invalid credentials': 'Sai thông tin đăng nhập',
@@ -56,6 +77,10 @@ const VIETNAMESE: Record<string, string> = {
   'Pricing rule not found': 'Không tìm thấy mức giá',
   'This time range overlaps an existing active pricing rule':
     'Khung giờ này chồng lên một mức giá đang hoạt động khác',
+  'Membership tier not found': 'Không tìm thấy hạng hội viên',
+  'Duplicate membership tier in update payload': 'Danh sách hạng hội viên bị trùng lặp',
+  'Voucher code already exists': 'Mã voucher đã tồn tại',
+  'Voucher not found': 'Không tìm thấy voucher',
   'Facility is currently unavailable': 'Sân hiện không nhận đặt',
   'A court is booked as a whole; quantity must be 1': 'Sân được đặt nguyên sân, số lượng phải là 1',
   // Tournaments (UC-08, UC-13, UC-18)
