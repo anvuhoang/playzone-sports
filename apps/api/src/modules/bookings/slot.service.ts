@@ -127,17 +127,19 @@ export class SlotService {
   }
 
   /**
-   * Holds a slot for a member while they pay: creates a LOCKED booking that stops counting once
-   * lockExpiresAt passes. Vouchers and points are applied later, when UC-04 confirms the booking.
+   * Holds one or more slots for a member while they pay: creates a LOCKED booking that stops
+   * counting once lockExpiresAt passes. Vouchers and points are applied later, when UC-04 confirms
+   * the booking.
    */
-  async holdSlot(customerId: string, request: SlotRequest) {
+  async holdSlot(customerId: string, request: SlotRequest | SlotRequest[]) {
+    const requests = Array.isArray(request) ? request : [request];
     const ttlMinutes = this.config.get<number>('SLOT_LOCK_TTL_MINUTES', 10);
 
     for (let attempt = 1; ; attempt++) {
       try {
         return await this.prisma.$transaction(
           async (tx) => {
-            const priced = await this.checkAndPrice(tx, request);
+            const priced = await this.checkAndPriceAll(tx, requests);
             const customer = await tx.user.findUniqueOrThrow({
               where: { id: customerId },
               include: { membershipTier: true },
@@ -171,6 +173,40 @@ export class SlotService {
         if (!duplicateCode || attempt >= CODE_ATTEMPTS) throw error;
       }
     }
+  }
+
+  /** checkAndPrice for several slots of one booking, which must not overlap each other. */
+  async checkAndPriceAll(
+    tx: Prisma.TransactionClient,
+    requests: SlotRequest[],
+    options: { excludeBookingId?: string } = {},
+  ): Promise<PricedSlots> {
+    const overlap = requests.some((a, i) =>
+      requests.some(
+        (b, j) =>
+          i < j &&
+          a.facilityId === b.facilityId &&
+          a.date === b.date &&
+          a.startTime < b.endTime &&
+          b.startTime < a.endTime,
+      ),
+    );
+    if (overlap) throw new BadRequestException('The same time slot was chosen twice');
+
+    // All locks are taken together, in one order, so two multi-court bookings cannot deadlock.
+    await lockFacilities(
+      tx,
+      requests.map((request) => request.facilityId),
+    );
+
+    const priced: PricedSlots = { lines: [], subtotal: 0, depositRate: 0 };
+    for (const request of requests) {
+      const one = await this.checkAndPrice(tx, request, options);
+      priced.lines.push(...one.lines);
+      priced.subtotal += one.subtotal;
+      priced.depositRate = Math.max(priced.depositRate, one.depositRate);
+    }
+    return priced;
   }
 
   private parse(request: SlotRequest): { bookingDate: Date; hours: TimeRange[] } {

@@ -1,20 +1,33 @@
-import { CheckAvailabilityDto, ConfirmBookingDto, LockSlotDto } from '@playzone/shared';
+import {
+  Availability,
+  BookingPage,
+  BookingQuote,
+  BookingSummary,
+  BookingView,
+  ConfirmBookingDto,
+  ConfirmBookingResult,
+  ListBookingsDto,
+  LockSlotDto,
+  QuoteBookingDto,
+  RescheduleBookingDto,
+  RescheduleResult,
+} from '@playzone/shared';
 import { apiFetch } from '@/lib/api';
 
+const post = <T>(path: string, body: unknown) =>
+  apiFetch<T>(path, { method: 'POST', body: JSON.stringify(body) });
+
 export const bookingsApi = {
-  checkAvailability: (query: CheckAvailabilityDto) => {
-    const params = new URLSearchParams({ date: query.date });
-    if (query.sportId) params.set('sportId', query.sportId);
-    return apiFetch<unknown>(`/bookings/availability?${params.toString()}`);
-  },
-  lockSlot: (dto: LockSlotDto) =>
-    apiFetch<unknown>('/bookings/lock', {
-      method: 'POST',
-      body: JSON.stringify(dto),
-    }),
-  confirmBooking: (dto: ConfirmBookingDto) =>
-    apiFetch<unknown>('/bookings/confirm', {
-      method: 'POST',
-      body: JSON.stringify(dto),
-    }),
+  availability: (date: string) => apiFetch<Availability>(`/bookings/availability?date=${date}`),
+  hold: (dto: LockSlotDto) => post<BookingView>('/bookings/lock', dto),
+  detail: (id: string) => apiFetch<BookingView>(`/bookings/${id}`),
+  quote: (id: string, dto: QuoteBookingDto) => post<BookingQuote>(`/bookings/${id}/quote`, dto),
+  confirm: (dto: ConfirmBookingDto) => post<ConfirmBookingResult>('/bookings/confirm', dto),
+  mine: (scope: ListBookingsDto['scope'], page: number) =>
+    apiFetch<BookingPage>(`/bookings/mine?scope=${scope}&page=${page}&limit=10`),
+  summary: () => apiFetch<BookingSummary>('/bookings/summary'),
+  cancel: (id: string, confirmForfeit: boolean) =>
+    post<BookingView>(`/bookings/${id}/cancel`, { confirmForfeit }),
+  reschedule: (id: string, dto: RescheduleBookingDto) =>
+    post<RescheduleResult>(`/bookings/${id}/reschedule`, dto),
 };

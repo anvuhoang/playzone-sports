@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { consumeDiscounts } from '../bookings/domain/discounts';
 import { lockFacilities } from '../bookings/domain/locks';
 
 export interface ReceivedPayment {
@@ -55,7 +56,10 @@ export class PaymentConfirmationService {
           where: { id: payment.bookingId, status: 'LOCKED', lockExpiresAt: { gt: now } },
           data: { status: 'CONFIRMED', lockExpiresAt: null },
         });
-        if (confirmed.count === 1) return 'CONFIRMED';
+        if (confirmed.count === 1) {
+          await consumeDiscounts(tx, payment.bookingId);
+          return 'CONFIRMED';
+        }
 
         const booking = await tx.booking.findUniqueOrThrow({ where: { id: payment.bookingId } });
         // An extra deposit after rescheduling arrives on an already confirmed booking.
