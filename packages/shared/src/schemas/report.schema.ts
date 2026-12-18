@@ -1,6 +1,14 @@
 import { z } from 'zod';
 import { BookingUnit, PaymentMethod, PaymentType } from '../enums';
 
+export interface TopMember {
+  id: string;
+  fullName: string;
+  tier: string | null;
+  bookingCount: number;
+  spent: number;
+}
+
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
 const MAX_REPORT_RANGE_DAYS = 366;

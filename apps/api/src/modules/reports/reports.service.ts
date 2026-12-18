@@ -7,6 +7,7 @@ import {
   PaymentType,
   RevenueReport,
   RevenueReportQueryDto,
+  TopMember,
 } from '@playzone/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { computeRevenueReport, resolveReportDateRange } from './domain/report-calculator';
@@ -14,6 +15,53 @@ import { computeRevenueReport, resolveReportDateRange } from './domain/report-ca
 @Injectable()
 export class ReportsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  /** UC-20: the members who paid the most this calendar month (refunds taken off). */
+  async getTopMembers(limit = 6): Promise<TopMember[]> {
+    const { toDate } = resolveReportDateRange();
+    const payments = await this.prisma.payment.findMany({
+      where: {
+        status: 'PAID',
+        paidAt: { gte: new Date(`${toDate.slice(0, 7)}-01T00:00:00.000+07:00`) },
+        booking: { customerId: { not: null } },
+      },
+      select: {
+        bookingId: true,
+        type: true,
+        amount: true,
+        booking: {
+          select: {
+            customer: {
+              select: { id: true, fullName: true, membershipTier: { select: { name: true } } },
+            },
+          },
+        },
+      },
+    });
+
+    const members = new Map<string, TopMember & { bookings: Set<string> }>();
+    for (const payment of payments) {
+      const customer = payment.booking.customer;
+      if (!customer) continue;
+      const member = members.get(customer.id) ?? {
+        id: customer.id,
+        fullName: customer.fullName,
+        tier: customer.membershipTier?.name ?? null,
+        bookingCount: 0,
+        spent: 0,
+        bookings: new Set<string>(),
+      };
+      member.spent += payment.type === 'REFUND' ? -payment.amount : payment.amount;
+      member.bookings.add(payment.bookingId);
+      members.set(customer.id, member);
+    }
+
+    return [...members.values()]
+      .filter((member) => member.spent > 0)
+      .sort((a, b) => b.spent - a.spent)
+      .slice(0, limit)
+      .map(({ bookings, ...member }) => ({ ...member, bookingCount: bookings.size }));
+  }
 
   async getRevenueReport(query: RevenueReportQueryDto): Promise<RevenueReport> {
     const range = resolveReportDateRange(query.fromDate, query.toDate);

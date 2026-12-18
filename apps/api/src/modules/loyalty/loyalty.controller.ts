@@ -19,6 +19,12 @@ export class LoyaltyController {
     return this.loyaltyService.getMembershipOverview(req.user.sub);
   }
 
+  @Get('vouchers')
+  @ApiOperation({ summary: 'UC-07: Vouchers the member can use now' })
+  getWallet(@Req() req: Request & { user: AuthenticatedUser }) {
+    return this.loyaltyService.getWallet(req.user.sub);
+  }
+
   @Get('history')
   @ApiOperation({ summary: 'UC-07: Get paginated point transaction history' })
   getHistory(

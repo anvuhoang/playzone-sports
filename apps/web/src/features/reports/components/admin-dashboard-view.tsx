@@ -22,6 +22,7 @@ import { useLocale, useT, useTranslateError } from '@/i18n/locale-provider';
 import { formatVnd } from '@/lib/format';
 import { reportsApi } from '../api/reports.api';
 import { useRevenueReport } from '../hooks/use-revenue-report';
+import { TopMembers } from './top-members';
 
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
 const DAY_MS = 86_400_000;
@@ -577,7 +578,6 @@ export function AdminDashboardView() {
             </Card>
           </div>
 
-          {/* Latest payments table (Top members table intentionally excluded per design guide) */}
           <section className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-wider text-ink">
               {t.reports.latestPayments}
@@ -589,6 +589,8 @@ export function AdminDashboardView() {
               emptyText={t.reports.noPaymentsInRange}
             />
           </section>
+
+          <TopMembers />
         </>
       )}
     </div>

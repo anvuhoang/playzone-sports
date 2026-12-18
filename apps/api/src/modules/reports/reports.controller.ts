@@ -26,6 +26,12 @@ export class ReportsController {
     private readonly reportsExportService: ReportsExportService,
   ) {}
 
+  @Get('top-members')
+  @ApiOperation({ summary: 'UC-20: Members who paid the most this month' })
+  getTopMembers() {
+    return this.reportsService.getTopMembers();
+  }
+
   @Get('revenue')
   @ApiOperation({
     summary: 'Get revenue, utilization, peak-hour demand, and recent payments (Admin — UC-20)',

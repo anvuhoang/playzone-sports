@@ -1,4 +1,9 @@
-import { ReportExportFormat, RevenueReport, RevenueReportQueryDto } from '@playzone/shared';
+import {
+  ReportExportFormat,
+  RevenueReport,
+  RevenueReportQueryDto,
+  TopMember,
+} from '@playzone/shared';
 import { ApiError, apiFetch } from '@/lib/api';
 import { getSession, setSession } from '@/lib/session';
 
@@ -29,6 +34,8 @@ function parseContentDispositionFilename(header: string | null): string | null {
 }
 
 export const reportsApi = {
+  getTopMembers: () => apiFetch<TopMember[]>('/reports/top-members'),
+
   getRevenueReport: (query: RevenueReportQueryDto) =>
     apiFetch<RevenueReport>(`/reports/revenue${buildQueryParams(query)}`),
 
