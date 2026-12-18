@@ -12,6 +12,9 @@ export const vi: Dictionary = {
     backHome: 'Về trang chủ',
   },
   header: {
+    sports: 'Môn thể thao',
+    policies: 'Chính sách',
+    bookNow: 'Đặt ngay',
     membership: 'Hội viên',
     tournaments: 'Giải đấu',
     language: 'Ngôn ngữ',
@@ -22,9 +25,185 @@ export const vi: Dictionary = {
     register: 'Đăng ký',
     signOut: 'Đăng xuất',
   },
-  footer: {
-    about: 'Khu thể thao đa môn: sân chơi, hồ bơi 25 m, cho thuê dụng cụ và tổ chức giải đấu.',
-    hours: 'Mở cửa hằng ngày, 06:00 đến 22:00.',
+  site: {
+    heroTop: 'Môn bạn mê.',
+    heroBottom: 'Sân bạn chọn.',
+    lead: 'Xem sân trống của bảy môn theo thời gian thực. Giữ chỗ trong vài giây và đặt cọc bằng VietQR.',
+    sport: 'Môn',
+    date: 'Ngày',
+    find: 'Tìm sân',
+    stats: [
+      {
+        value: '7',
+        label: 'Môn trong một khu',
+      },
+      {
+        value: '16',
+        label: 'Giờ mở cửa, 06:00 đến 22:00',
+      },
+      {
+        value: '24h',
+        label: 'Hủy miễn phí trước giờ chơi',
+      },
+      {
+        value: '15%',
+        label: 'Giảm cho hội viên Bạch kim',
+      },
+    ],
+    clubKicker: 'Câu lạc bộ',
+    say: 'Không cần gọi điện. Không lo trùng lịch. Xem sân, giữ giờ, rồi chỉ việc đến và chơi.',
+    indoor: 'Sân trong nhà',
+    indoorText: 'Cầu lông, bóng rổ, bóng chuyền',
+    pool: 'Hồ bơi',
+    poolText: 'Dài 25 m, tính theo lượt',
+    outdoor: 'Sân ngoài trời',
+    outdoorText: 'Quần vợt, bóng đá sân 5 và sân 7',
+    desk: 'Tại quầy',
+    deskText: 'Thuê vợt, mua cầu và nước lạnh, ghi vào hóa đơn và thanh toán khi chơi xong.',
+    disciplines: 'Bảy bộ môn',
+    chooseSport: 'Chọn môn chơi',
+    sportNotes: {
+      badminton: '6 sân, từ 100.000đ/giờ',
+      miniFootball: '4 sân, loại sân 5 và sân 7, từ 100.000đ/giờ',
+      pickleball: '4 sân, từ 100.000đ/giờ',
+      tennis: '2 sân, từ 100.000đ/giờ',
+      basketball: '2 sân, từ 100.000đ/giờ',
+      volleyball: '2 sân, từ 100.000đ/giờ',
+      swimming: 'Từ 50.000đ mỗi người',
+    },
+    steps: [
+      {
+        kicker: 'Bước một',
+        title: 'Chọn và giữ sân',
+        text: 'Chọn môn và giờ. Khung giờ được khóa cho bạn trong lúc thanh toán, không ai đặt chen được.',
+      },
+      {
+        kicker: 'Bước hai',
+        title: 'Đặt cọc',
+        text: '30% giờ thường, 50% giờ cao điểm. Quét mã VietQR bằng app ngân hàng bất kỳ, đơn tự được xác nhận.',
+      },
+      {
+        kicker: 'Bước ba',
+        title: 'Đến và chơi',
+        text: 'Nhận sân tại quầy, thuê vợt hoặc mua nước, trả phần còn lại khi chơi xong.',
+      },
+    ],
+    nightTop: 'Dưới ánh',
+    nightBottom: 'đèn',
+    nightText: 'Giờ cao điểm từ 17:00 đến 22:00.',
+    membership: 'Hội viên',
+    growTop: 'Chơi càng nhiều,',
+    growBottom: 'quyền lợi càng lớn',
+    growText:
+      'Mỗi 10.000đ chi tiêu được tích điểm. Hạng càng cao tích càng nhanh, được giảm giá mỗi đơn và không bị tụt hạng khi đổi điểm.',
+    tiers: [
+      {
+        name: 'Thường',
+        off: '0%',
+        text: 'Đăng ký miễn phí. Điểm x1.0',
+      },
+      {
+        name: 'Bạc',
+        off: '5%',
+        text: 'Từ 500 điểm. Điểm x1.2',
+      },
+      {
+        name: 'Vàng',
+        off: '10%',
+        text: 'Từ 1.500 điểm. Điểm x1.5',
+      },
+      {
+        name: 'Bạch kim',
+        off: '15%',
+        text: 'Từ 3.000 điểm. Điểm x2.0',
+      },
+    ],
+    waiting: 'Sân đang chờ bạn',
+    fillsUp: 'Sau 17:00 sân kín rất nhanh.',
+    bookCourt: 'Đặt sân',
+    joinClub: 'Gia nhập câu lạc bộ',
+    footer: {
+      about: 'Khu thể thao đa môn với sân chơi, hồ bơi 25 m, cho thuê dụng cụ và tổ chức giải đấu.',
+      address: '12 Đường Ví Dụ, Thủ Đức, TP. Hồ Chí Minh',
+      hours: 'Mở cửa hằng ngày 06:00 đến 22:00',
+      play: 'Vui chơi',
+      policies: 'Chính sách',
+      company: 'Về PlayZone',
+      allSports: 'Tất cả môn',
+      how: 'Cách đặt',
+      aboutUs: 'Giới thiệu',
+      tags: [
+        'Đặt sân cầu lông',
+        'Pickleball Thủ Đức',
+        'Bóng đá sân 5',
+        'Thuê sân quần vợt theo giờ',
+        'Sân bóng rổ',
+        'Sân bóng chuyền',
+        'Hồ bơi 25 m',
+        'Sân trống tối nay',
+        'Ưu đãi hội viên',
+      ],
+      illustrative: '© 2026 Khu thể thao PlayZone. Thông tin liên hệ mang tính minh họa.',
+      credit: 'Ảnh từ Unsplash.',
+    },
+    policy: {
+      kicker: 'Trước khi đặt',
+      title: 'Cần biết',
+      intro: 'Quy định nói ngắn gọn, đọc trước khi trả tiền.',
+      sections: [
+        {
+          id: 'booking',
+          title: 'Đặt sân và đặt cọc',
+          items: [
+            'Sân được đặt theo giờ, từ 06:00 đến 22:00.',
+            'Đặt cọc 30% giờ thường, 50% nếu có giờ cao điểm.',
+            'Giảm giá hội viên và voucher được trừ trước khi tính cọc. Mỗi đơn một voucher.',
+          ],
+        },
+        {
+          id: 'cancel',
+          title: 'Hủy sân và hoàn tiền',
+          items: [
+            'Hủy trước 24 tiếng trở lên: được chuyển khoản hoàn cọc.',
+            'Dưới 24 tiếng: mất tiền cọc.',
+            'Tiền đến sau khi hết thời gian giữ chỗ sẽ được hoàn lại.',
+          ],
+        },
+        {
+          id: 'reschedule',
+          title: 'Đổi lịch',
+          items: [
+            'Đổi đơn đã xác nhận trước giờ chơi 24 tiếng, trong cùng môn.',
+            'Đổi sang giờ đắt hơn thì cọc thêm. Đổi sang giờ rẻ hơn thì được trừ khi trả sân.',
+          ],
+        },
+        {
+          id: 'points',
+          title: 'Điểm và đổi thưởng',
+          items: [
+            'Mỗi 10.000đ được 1 điểm, cộng khi trả sân.',
+            '1 điểm = 1.000đ. Điểm trả tối đa một nửa tiền sân.',
+          ],
+        },
+        {
+          id: 'rules',
+          title: 'Nội quy sân',
+          items: [
+            'Sân trong nhà dùng giày đế không để lại vết.',
+            'Đến sớm 10 phút để nhận sân.',
+            'Bắt buộc đội mũ bơi khi xuống hồ.',
+          ],
+        },
+        {
+          id: 'privacy',
+          title: 'Quyền riêng tư',
+          items: [
+            'Chúng tôi lưu tên, email và số điện thoại để quản lý đơn và điểm.',
+            'Thanh toán qua ngân hàng của bạn và PayOS. Chúng tôi không bao giờ thấy mật khẩu ngân hàng.',
+          ],
+        },
+      ],
+    },
   },
   account: {
     bookings: 'Đơn đặt sân',
@@ -65,22 +244,6 @@ export const vi: Dictionary = {
     volleyball: 'Bóng chuyền',
     swimming: 'Bơi lội',
   },
-  home: {
-    badge: 'Khu thể thao đa môn',
-    title: 'Đặt sân và làn bơi theo thời gian thực',
-    intro:
-      'Đặt sân trực tuyến, bán hàng tại quầy, tích điểm hội viên và xếp lịch giải đấu cho bảy môn thể thao.',
-    checkAvailability: 'Xem sân trống',
-    becomeMember: 'Đăng ký hội viên',
-    supportedSports: 'Các môn hiện có',
-    customerTitle: 'Dành cho khách hàng',
-    customerText:
-      'Xem lịch trống, giữ sân tạm, đặt cọc trực tuyến, đổi lịch, điểm thưởng và giải đấu.',
-    staffTitle: 'Quầy lễ tân',
-    staffText: 'Đặt sân cho khách vãng lai, nhận và trả sân, thuê dụng cụ, đồ uống và thanh toán.',
-    adminTitle: 'Trang quản trị',
-    adminText: 'Sân bãi, lịch bảo trì, bảng giá theo giờ, khóa sân cho giải đấu và báo cáo.',
-  },
   fields: {
     identifier: 'Email hoặc số điện thoại',
     email: 'Email',
@@ -95,7 +258,6 @@ export const vi: Dictionary = {
   },
   login: {
     title: 'Đăng nhập',
-    intro: 'Vào xem lịch đặt sân, điểm thưởng hoặc trang dành cho nhân viên.',
     registered: 'Tạo tài khoản thành công. Bạn có thể đăng nhập.',
     submit: 'Đăng nhập',
     pending: 'Đang đăng nhập…',
@@ -104,7 +266,6 @@ export const vi: Dictionary = {
   },
   register: {
     title: 'Tạo tài khoản',
-    intro: 'Đăng ký để đặt sân trực tuyến, tích điểm và tham gia giải đấu.',
     submit: 'Đăng ký',
     pending: 'Đang tạo tài khoản…',
     haveAccount: 'Đã có tài khoản?',
@@ -112,7 +273,7 @@ export const vi: Dictionary = {
   },
   profile: {
     details: 'Thông tin',
-    title: 'Hồ sơ của tôi',
+    title: 'Hồ sơ và bảo mật',
     points: 'điểm',
     updated: 'Đã cập nhật hồ sơ.',
     save: 'Lưu',

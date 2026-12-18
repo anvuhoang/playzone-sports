@@ -35,7 +35,13 @@ const STATE_STYLE: Record<SlotState, string> = {
 
 const shortPrice = (price: number) => `${price / 1000}k`;
 
-export function BookingGridView() {
+export function BookingGridView({
+  initialSport,
+  initialDate,
+}: {
+  initialSport?: string;
+  initialDate?: string;
+}) {
   const t = useT();
   const names = useBookingNames();
   const translate = useTranslateError();
@@ -43,8 +49,14 @@ export function BookingGridView() {
   const session = useSession();
   const queryClient = useQueryClient();
 
-  const [date, setDate] = useState(todayInVietnam);
-  const [slug, setSlug] = useState<string | null>(null);
+  // A date from the address bar is used only if it is a real one that has not passed.
+  const [date, setDate] = useState(() => {
+    const today = todayInVietnam();
+    return initialDate && /^\d{4}-\d{2}-\d{2}$/.test(initialDate) && initialDate >= today
+      ? initialDate
+      : today;
+  });
+  const [slug, setSlug] = useState<string | null>(initialSport ?? null);
   /** "facilityId|HH:mm" of every chosen hour. */
   const [chosen, setChosen] = useState<string[]>([]);
   const [swimmers, setSwimmers] = useState(1);
@@ -119,7 +131,7 @@ export function BookingGridView() {
       />
 
       <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t.booking.date}>
-        {upcomingDates(7).map((day) => (
+        {[...new Set([...upcomingDates(7), date])].map((day) => (
           <button
             key={day}
             type="button"

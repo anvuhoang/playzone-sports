@@ -52,7 +52,7 @@ export function ProfileView() {
         title={t.profile.title}
         text={
           membershipTier
-            ? `${email} · ${membershipTier.name} · ${loyaltyPoints} ${t.profile.points}`
+            ? `${email} · ${(t.booking.tiers as Record<string, string>)[membershipTier.name] ?? membershipTier.name} · ${loyaltyPoints} ${t.profile.points}`
             : email
         }
       />

@@ -11,6 +11,9 @@ export const en = {
     backHome: 'Back to home',
   },
   header: {
+    sports: 'Sports',
+    policies: 'Policies',
+    bookNow: 'Book now',
     membership: 'Membership',
     tournaments: 'Tournaments',
     language: 'Language',
@@ -21,9 +24,186 @@ export const en = {
     register: 'Register',
     signOut: 'Sign out',
   },
-  footer: {
-    about: 'A multi-sport complex: courts, a 25 m pool, equipment rental and tournaments.',
-    hours: 'Open every day, 06:00 to 22:00.',
+  site: {
+    heroTop: 'Your game.',
+    heroBottom: 'Your court.',
+    lead: 'Live availability across seven sports. Hold a slot in seconds and pay the deposit by VietQR.',
+    sport: 'Sport',
+    date: 'Date',
+    find: 'Find a court',
+    stats: [
+      {
+        value: '7',
+        label: 'Sports under one roof',
+      },
+      {
+        value: '16',
+        label: 'Hours open, 06:00 to 22:00',
+      },
+      {
+        value: '24h',
+        label: 'Free cancellation window',
+      },
+      {
+        value: '15%',
+        label: 'Off for Platinum members',
+      },
+    ],
+    clubKicker: 'The club',
+    say: 'No phone calls. No double bookings. See the court, lock the hour, and just show up ready to play.',
+    indoor: 'Indoor courts',
+    indoorText: 'Badminton, basketball, volleyball',
+    pool: 'The pool',
+    poolText: '25 metres, by session',
+    outdoor: 'Outdoor courts',
+    outdoorText: 'Tennis, mini-football 5 and 7',
+    desk: 'At the desk',
+    deskText:
+      'Racket rental, shuttlecocks and cold drinks, added to your bill and settled when you finish.',
+    disciplines: 'Seven disciplines',
+    chooseSport: 'Choose your sport',
+    sportNotes: {
+      badminton: '6 courts, from 100,000 VND per hour',
+      miniFootball: '4 pitches, 5 and 7-a-side, from 100,000 VND per hour',
+      pickleball: '4 courts, from 100,000 VND per hour',
+      tennis: '2 courts, from 100,000 VND per hour',
+      basketball: '2 courts, from 100,000 VND per hour',
+      volleyball: '2 courts, from 100,000 VND per hour',
+      swimming: 'From 50,000 VND per swimmer',
+    },
+    steps: [
+      {
+        kicker: 'Step one',
+        title: 'Pick and hold',
+        text: 'Choose a sport and an hour. The slot is locked for you while you pay, so nobody else can take it.',
+      },
+      {
+        kicker: 'Step two',
+        title: 'Pay the deposit',
+        text: '30% off-peak, 50% at peak. Scan the VietQR code from any banking app and the booking confirms itself.',
+      },
+      {
+        kicker: 'Step three',
+        title: 'Show up and play',
+        text: 'Check in at the desk, rent rackets or grab a drink, and settle the rest when you finish.',
+      },
+    ],
+    nightTop: 'Under the',
+    nightBottom: 'lights',
+    nightText: 'Peak hours run from 17:00 to 22:00.',
+    membership: 'Membership',
+    growTop: 'The more you play,',
+    growBottom: 'the more it gives back',
+    growText:
+      'Every 10,000 VND earns points. Higher tiers earn faster, take money off every booking and never drop when you spend points.',
+    tiers: [
+      {
+        name: 'Standard',
+        off: '0%',
+        text: 'Join free. Points x1.0',
+      },
+      {
+        name: 'Silver',
+        off: '5%',
+        text: '500 points. Points x1.2',
+      },
+      {
+        name: 'Gold',
+        off: '10%',
+        text: '1,500 points. Points x1.5',
+      },
+      {
+        name: 'Platinum',
+        off: '15%',
+        text: '3,000 points. Points x2.0',
+      },
+    ],
+    waiting: 'Your court is waiting',
+    fillsUp: 'Courts fill up fast after 17:00.',
+    bookCourt: 'Book a court',
+    joinClub: 'Join the club',
+    footer: {
+      about: 'A multi-sport centre with courts, a 25 m pool, equipment rental and tournaments.',
+      address: '12 Example Street, Thu Duc, Ho Chi Minh City',
+      hours: 'Open daily 06:00 to 22:00',
+      play: 'Play',
+      policies: 'Policies',
+      company: 'Company',
+      allSports: 'All sports',
+      how: 'How it works',
+      aboutUs: 'About us',
+      tags: [
+        'Badminton court booking',
+        'Pickleball Thu Duc',
+        '5-a-side football',
+        'Tennis court by the hour',
+        'Basketball court',
+        'Volleyball court',
+        'Swimming pool 25 m',
+        'Courts open tonight',
+        'Member discounts',
+      ],
+      illustrative: '© 2026 PlayZone Sports Complex. Contact details are illustrative.',
+      credit: 'Photos from Unsplash.',
+    },
+    policy: {
+      kicker: 'Before you book',
+      title: 'Good to know',
+      intro: 'The rules in plain words, before you pay.',
+      sections: [
+        {
+          id: 'booking',
+          title: 'Booking and deposit',
+          items: [
+            'Slots are sold by the hour between 06:00 and 22:00.',
+            'Deposit is 30% off-peak and 50% if any hour is at peak.',
+            'Member discounts and vouchers come off before the deposit is worked out. One voucher per booking.',
+          ],
+        },
+        {
+          id: 'cancel',
+          title: 'Cancellation and refunds',
+          items: [
+            '24 hours or more before start: your deposit is refunded by bank transfer.',
+            'Less than 24 hours: the deposit is kept.',
+            'Money that arrives after a hold has expired is refunded.',
+          ],
+        },
+        {
+          id: 'reschedule',
+          title: 'Rescheduling',
+          items: [
+            'Move a confirmed booking up to 24 hours before start, within the same sport.',
+            'Moving into a dearer slot needs a top-up deposit. Moving into a cheaper one is credited at check-out.',
+          ],
+        },
+        {
+          id: 'points',
+          title: 'Points and rewards',
+          items: [
+            '10,000 VND spent earns 1 base point, awarded at check-out.',
+            '1 point is worth 1,000 VND. Points can cover at most half of a booking.',
+          ],
+        },
+        {
+          id: 'rules',
+          title: 'Court rules',
+          items: [
+            'Non-marking shoes on indoor courts.',
+            'Arrive 10 minutes early to check in.',
+            'Swim caps are required in the pool.',
+          ],
+        },
+        {
+          id: 'privacy',
+          title: 'Privacy',
+          items: [
+            'We keep your name, email and phone to manage bookings and points.',
+            'Payments go through your bank and PayOS. We never see your banking password.',
+          ],
+        },
+      ],
+    },
   },
   account: {
     bookings: 'My bookings',
@@ -64,23 +244,6 @@ export const en = {
     volleyball: 'Volleyball',
     swimming: 'Swimming',
   },
-  home: {
-    badge: 'Multi-Sport Facility Platform',
-    title: 'Real-time Court & Swimming Lane Reservations',
-    intro:
-      'Unified online booking, front-desk counter POS, membership loyalty rewards, and tournament court scheduling across seven sports.',
-    checkAvailability: 'Check Availability',
-    becomeMember: 'Become a Member',
-    supportedSports: 'Supported Sports',
-    customerTitle: 'Customer Portal',
-    customerText:
-      'Live slot grid, temporary slot lock, online deposit, rescheduling, loyalty & events.',
-    staffTitle: 'Staff Front-Desk POS',
-    staffText: 'Walk-in reservations, check-in/out, equipment rentals, beverages, and settlement.',
-    adminTitle: 'Admin Console',
-    adminText:
-      'Facilities, maintenance blocks, dynamic pricing, tournament bulk-blocking & reports.',
-  },
   fields: {
     identifier: 'Email or Phone',
     email: 'Email',
@@ -95,7 +258,6 @@ export const en = {
   },
   login: {
     title: 'Sign In',
-    intro: 'Access your PlayZone bookings, loyalty points, or staff portal.',
     registered: 'Account created. You can sign in now.',
     submit: 'Sign In',
     pending: 'Signing in…',
@@ -104,7 +266,6 @@ export const en = {
   },
   register: {
     title: 'Create Account',
-    intro: 'Register to book courts online, earn loyalty points, and join tournaments.',
     submit: 'Register',
     pending: 'Creating account…',
     haveAccount: 'Already registered?',
@@ -112,7 +273,7 @@ export const en = {
   },
   profile: {
     details: 'Details',
-    title: 'My Profile',
+    title: 'Profile and security',
     points: 'points',
     updated: 'Profile updated.',
     save: 'Save',
