@@ -7,10 +7,10 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { PageHeader } from '@/components/ui/page-header';
-import { Select } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { Column, Table } from '@/components/ui/table';
 import { Tag } from '@/components/ui/tag';
+import { useBookingNames } from '@/features/bookings';
 import { useT, useTranslateError } from '@/i18n/locale-provider';
 import { formatDate } from '@/lib/format';
 import {
@@ -47,6 +47,7 @@ function Section({
 export function FacilitiesAdminView() {
   const t = useT();
   const translateError = useTranslateError();
+  const names = useBookingNames();
   const queryClient = useQueryClient();
   const [dialog, setDialog] = useState<{ title: string; form: ReactNode } | null>(null);
   const [saved, setSaved] = useState(false);
@@ -66,6 +67,12 @@ export function FacilitiesAdminView() {
   });
   const removal = useMutation({
     mutationFn: facilitiesAdminApi.removeMaintenance,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['facilities'] }),
+  });
+
+  const setStatus = useMutation({
+    mutationFn: (change: { id: string; status: FacilityStatus }) =>
+      facilitiesAdminApi.updateCourt(change.id, { status: change.status, confirmConflicts: false }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['facilities'] }),
   });
 
@@ -98,7 +105,6 @@ export function FacilitiesAdminView() {
         </>
       ),
     },
-    { header: t.courts.sport, cell: (court) => court.sport.name },
     { header: t.courts.tier, cell: (court) => court.tier },
     { header: t.courts.capacity, numeric: true, cell: (court) => court.maxCapacity },
     {
@@ -118,17 +124,49 @@ export function FacilitiesAdminView() {
     {
       header: '',
       numeric: true,
-      cell: (court) => (
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() =>
-            open(t.courts.editCourt, <EditCourtForm court={court} onSaved={onSaved} />)
-          }
-        >
-          {t.courts.edit}
-        </Button>
-      ),
+      cell: (court) => {
+        const retired = court.status === FacilityStatus.INACTIVE;
+        return (
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                open(t.courts.editCourt, <EditCourtForm court={court} onSaved={onSaved} />)
+              }
+            >
+              {t.courts.edit}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={retired}
+              onClick={() =>
+                open(
+                  `${t.courts.addMaintenance}: ${names.court(court.name)}`,
+                  <MaintenanceForm courts={[court]} onSaved={onSaved} />,
+                )
+              }
+            >
+              {t.courts.maintain}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={setStatus.isPending}
+              onClick={() => {
+                setSaved(false);
+                setStatus.mutate({
+                  id: court.id,
+                  status: retired ? FacilityStatus.AVAILABLE : FacilityStatus.INACTIVE,
+                });
+              }}
+            >
+              {retired ? t.courts.restore : t.courts.retire}
+            </Button>
+          </div>
+        );
+      },
     },
   ];
 
@@ -202,12 +240,14 @@ export function FacilitiesAdminView() {
 
   const activeSports = sports.data.filter((sport) => sport.isActive);
   const openCourts = courts.data.filter((court) => court.status !== FacilityStatus.INACTIVE);
+  const shownSport = sports.data.find((sport) => sport.id === sportFilter) ?? sports.data[0];
 
   return (
     <>
       <PageHeader title={t.screens.facilities} text={t.courts.intro} />
       <div className="mb-6 space-y-3 empty:hidden">
         {saved && <Alert tone="success">{t.courts.saved}</Alert>}
+        {setStatus.error && <Alert tone="error">{translateError(setStatus.error.message)}</Alert>}
         {removal.error && <Alert tone="error">{translateError(removal.error.message)}</Alert>}
       </div>
 
@@ -224,21 +264,26 @@ export function FacilitiesAdminView() {
           </Button>
         }
       >
-        <div className="mb-3 max-w-xs">
-          <Select
-            label={t.courts.sport}
-            name="sportFilter"
-            value={sportFilter}
-            onChange={(event) => setSportFilter(event.target.value)}
-            options={[
-              { value: '', label: t.courts.allSports },
-              ...sports.data.map((sport) => ({ value: sport.id, label: sport.name })),
-            ]}
-          />
+        <div className="mb-3 flex flex-wrap gap-2">
+          {sports.data.map((sport) => (
+            <button
+              key={sport.id}
+              type="button"
+              aria-pressed={sport.id === shownSport?.id}
+              onClick={() => setSportFilter(sport.id)}
+              className={`min-h-9 border px-3 text-xs font-semibold ${
+                sport.id === shownSport?.id
+                  ? 'border-ink bg-ink text-white'
+                  : 'border-line bg-white hover:border-ink'
+              }`}
+            >
+              {names.sport(sport)}
+            </button>
+          ))}
         </div>
         <Table
           columns={courtColumns}
-          rows={courts.data.filter((court) => !sportFilter || court.sport.id === sportFilter)}
+          rows={courts.data.filter((court) => court.sport.id === shownSport?.id)}
           rowKey={(court) => court.id}
         />
       </Section>

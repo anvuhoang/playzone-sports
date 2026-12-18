@@ -284,6 +284,9 @@ export const vi: Dictionary = {
     denied: 'Tài khoản của bạn không có quyền vào trang này.',
   },
   courts: {
+    maintain: 'Bảo trì',
+    retire: 'Ngừng dùng',
+    restore: 'Dùng lại',
     intro: 'Quản lý sân, giờ mở cửa và lịch bảo trì. Sân ngừng dùng vẫn giữ lịch sử đặt sân.',
     courts: 'Danh sách sân',
     court: 'Sân',

@@ -284,6 +284,9 @@ export const en = {
     denied: 'Your account does not have access to this page.',
   },
   courts: {
+    maintain: 'Maintenance',
+    retire: 'Retire',
+    restore: 'Reopen',
     intro:
       'Manage courts, opening hours and maintenance. Retired courts keep their booking history.',
     courts: 'Courts',
