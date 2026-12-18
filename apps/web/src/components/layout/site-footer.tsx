@@ -17,9 +17,10 @@ export function SiteFooter() {
     {
       title: f.play,
       links: [
-        { href: '/#sports', text: f.allSports },
+        { href: '/sports', text: f.allSports },
         { href: '/book', text: t.header.book },
-        { href: '/#club', text: t.header.membership },
+        { href: '/courts', text: t.pages.map },
+        { href: '/club', text: t.header.membership },
         { href: '/#how', text: f.how },
       ],
     },
@@ -33,7 +34,7 @@ export function SiteFooter() {
       title: f.company,
       links: [
         { href: '/', text: f.aboutUs },
-        { href: '/tournaments', text: t.header.tournaments },
+        { href: '/events', text: t.header.tournaments },
       ],
     },
   ];

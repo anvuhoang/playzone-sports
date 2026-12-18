@@ -21,3 +21,106 @@
     font-stretch: 112%;
   }
 }
+
+/* The court plan on /courts. */
+.court-plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 720px;
+  font-family: Archivo, sans-serif;
+}
+.court-plan .ct {
+  fill: #1b1b19;
+  stroke: #b9b6ad;
+  stroke-width: 0.3;
+  transition:
+    fill 0.35s,
+    stroke 0.35s;
+}
+.court-plan .ln,
+.court-plan .net {
+  fill: none;
+  stroke: #77746c;
+  stroke-width: 0.22;
+  transition: stroke 0.35s;
+}
+.court-plan .net {
+  stroke-width: 0.45;
+}
+.court-plan .hall {
+  fill: none;
+  stroke: #8e8b83;
+  stroke-width: 0.55;
+}
+.court-plan .zone {
+  fill: none;
+  stroke: #4a4843;
+  stroke-width: 0.3;
+  stroke-dasharray: 1.2 1;
+}
+.court-plan .rm {
+  fill: #191917;
+  stroke: #8e8b83;
+  stroke-width: 0.4;
+}
+.court-plan .bay {
+  stroke: #4a4843;
+  stroke-width: 0.3;
+}
+.court-plan .road {
+  stroke: #4a4843;
+  stroke-width: 0.6;
+}
+.court-plan .gate {
+  fill: none;
+  stroke: #c6aa72;
+  stroke-width: 0.6;
+}
+.court-plan .zn {
+  fill: #cfccc3;
+  font-size: 2.5px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+}
+.court-plan .rt {
+  fill: #f2f1ed;
+  font-size: 2.9px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.court-plan .rs {
+  fill: #a8a49b;
+  font-size: 2.3px;
+  text-anchor: middle;
+}
+.court-plan .dot {
+  fill: #121211;
+  stroke: none;
+}
+.court-plan .id {
+  fill: #f2f1ed;
+  font-size: 3px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.court-plan .pl {
+  cursor: pointer;
+  outline: none;
+}
+.court-plan .pl:hover .ct,
+.court-plan .pl:focus-visible .ct {
+  stroke: #c6aa72;
+  stroke-width: 0.6;
+}
+.court-plan .pl.on .ct {
+  fill: #c6aa72;
+  stroke: #c6aa72;
+}
+.court-plan .pl.on .ln,
+.court-plan .pl.on .net {
+  stroke: #4c3f22;
+}
+.court-plan .pl.on .dot {
+  fill: #0d0d0c;
+}

@@ -197,6 +197,9 @@ function NextBooking({ booking, onAction }: BookingProps) {
         <p>{text.time}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Actions booking={booking} onAction={onAction} dark />
+          <Link href="/courts" className={buttonClass('light', 'sm')}>
+            {t.pages.map}
+          </Link>
         </div>
       </div>
       <div className="grid w-full place-content-center border-t border-dashed border-white/30 p-5 text-center sm:w-auto sm:border-l sm:border-t-0">

@@ -33,12 +33,12 @@ export function SiteHeader() {
   if (isOfficePath(pathname)) return null;
 
   const role = session?.user.role;
-  // Guests have no member area yet, so membership sends them to the section on the home page.
   const publicLinks = [
-    { href: '/#sports', text: t.header.sports },
+    { href: '/sports', text: t.header.sports },
     { href: '/book', text: t.header.book },
-    { href: session ? '/membership' : '/#club', text: t.header.membership },
-    { href: '/tournaments', text: t.header.tournaments },
+    { href: '/courts', text: t.pages.map },
+    { href: '/club', text: t.header.membership },
+    { href: '/events', text: t.header.tournaments },
     { href: '/policies', text: t.header.policies },
   ];
   const accountLinks = [
@@ -59,7 +59,7 @@ export function SiteHeader() {
       <div className="flex flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 sm:px-8">
         <Logo />
 
-        <nav className="order-last flex w-full flex-wrap gap-x-4 gap-y-1 text-[11px] font-bold uppercase tracking-wider lg:order-none lg:w-auto lg:flex-1 lg:justify-center lg:gap-x-6 lg:text-xs lg:tracking-widest">
+        <nav className="order-last flex w-full gap-x-4 gap-y-1 overflow-x-auto text-[11px] font-bold uppercase tracking-wider lg:order-none lg:w-auto lg:flex-wrap lg:flex-1 lg:justify-center lg:gap-x-6 lg:text-xs lg:tracking-widest">
           {publicLinks.map((link) => (
             <Link
               key={link.href}
