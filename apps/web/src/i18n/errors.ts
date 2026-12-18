@@ -77,6 +77,20 @@ const VIETNAMESE: Record<string, string> = {
   'Quantity must be a positive whole number': 'Số lượng phải là số nguyên dương',
   'This time slot has already started': 'Khung giờ này đã bắt đầu',
   'Internal server error': 'Máy chủ gặp lỗi',
+  // Online booking (UC-03 to UC-06)
+  'Choose at least one time slot': 'Vui lòng chọn ít nhất một khung giờ',
+  'You have chosen too many time slots': 'Bạn chọn quá nhiều khung giờ',
+  'The same time slot was chosen twice': 'Một khung giờ bị chọn hai lần',
+  'Booking not found': 'Không tìm thấy đơn đặt sân',
+  'Your hold has expired': 'Đã hết thời gian giữ chỗ',
+  'This voucher cannot be used for this booking': 'Mã này không dùng được cho đơn này',
+  'This booking can no longer be cancelled': 'Đơn này không hủy được nữa',
+  'Cancelling less than 24 hours before the start forfeits the deposit':
+    'Hủy khi còn dưới 24 tiếng sẽ mất tiền cọc',
+  'Only confirmed bookings can be rescheduled, at least 24 hours before the start':
+    'Chỉ đổi được đơn đã xác nhận, trước giờ chơi ít nhất 24 tiếng',
+  'You can only move to a court of the same sport': 'Chỉ đổi được sang sân cùng môn',
+  'A rescheduled booking must keep the same number of hours': 'Đổi lịch phải giữ nguyên số giờ',
   // Web
   'Cannot reach the server. Please try again.': 'Không kết nối được máy chủ. Vui lòng thử lại.',
   'Only bookings for today can be checked in': 'Chỉ nhận sân được đơn của hôm nay',
