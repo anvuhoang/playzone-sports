@@ -64,6 +64,12 @@ const VIETNAMESE: Record<string, string> = {
   'Must be greater than 0': 'Phải lớn hơn 0',
   'Cannot be negative': 'Không được âm',
   'At least one field must be provided': 'Vui lòng nhập ít nhất một thông tin cần cập nhật',
+  'Date must be in YYYY-MM-DD format': 'Ngày phải theo định dạng YYYY-MM-DD',
+  'Invalid calendar date': 'Ngày không hợp lệ',
+  'End date must be on or after start date': 'Ngày kết thúc phải sau hoặc bằng ngày bắt đầu',
+  'Date range cannot exceed 366 days': 'Khoảng thời gian không được vượt quá 366 ngày',
+  'Invalid sport identifier': 'Mã môn thể thao không hợp lệ',
+  'Export format must be csv, xlsx, or pdf': 'Định dạng xuất phải là csv, xlsx hoặc pdf',
   // API
   'Validation failed': 'Dữ liệu chưa hợp lệ',
   'Invalid credentials': 'Sai thông tin đăng nhập',
