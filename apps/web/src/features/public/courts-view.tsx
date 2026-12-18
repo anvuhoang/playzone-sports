@@ -51,6 +51,13 @@ export function CourtsView() {
     plan.current?.querySelectorAll('.pl').forEach((court) => {
       court.classList.toggle('on', court.getAttribute('data-s') === PLAN_NAMES[picked]);
     });
+
+    const first = plan.current?.querySelector('.pl.on');
+    const box = plan.current?.parentElement;
+    if (first && box && box.scrollWidth > box.clientWidth) {
+      const left = first.getBoundingClientRect().left - box.getBoundingClientRect().left - 40;
+      box.scrollBy({ left, behavior: 'smooth' });
+    }
   }, [picked, markup]);
 
   function pickFromPlan(event: MouseEvent) {

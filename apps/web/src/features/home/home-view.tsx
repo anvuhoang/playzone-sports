@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
+import { clamp, CountUp, prefersCalm, Reveal, useScroll } from '@/components/motion';
 import { useT } from '@/i18n/locale-provider';
 import { todayInVietnam } from '@/lib/format';
 
@@ -11,7 +12,7 @@ const KICKER = 'block text-[13px] font-bold uppercase tracking-[0.2em]';
 const HEADING =
   'text-[clamp(34px,4.6vw,68px)] font-medium uppercase leading-[1.04] [font-stretch:112%]';
 const CTA =
-  'inline-flex min-h-13 items-center justify-center border px-9 text-xs font-bold uppercase tracking-[0.2em] transition';
+  'wipe inline-flex min-h-13 items-center justify-center border px-9 text-xs font-bold uppercase tracking-[0.2em] transition';
 
 const HERO_SLIDES = [
   { slug: 'badminton', photo: '/sports/badminton.jpg', key: 'badminton' },
@@ -58,6 +59,12 @@ function Hero() {
   const [slide, setSlide] = useState(0);
   const [sport, setSport] = useState<string>('badminton');
   const [date, setDate] = useState(todayInVietnam);
+  const photos = useRef<HTMLDivElement>(null);
+
+  useScroll(() => {
+    if (!photos.current || prefersCalm() || window.scrollY > window.innerHeight) return;
+    photos.current.style.transform = `translateY(${window.scrollY * 0.25}px)`;
+  });
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -76,25 +83,34 @@ function Hero() {
 
   return (
     <section className="relative flex min-h-[max(700px,100svh)] flex-col justify-end overflow-clip bg-ink text-white">
-      {HERO_SLIDES.map((item, index) => (
-        <img
-          key={item.slug}
-          src={item.photo}
-          alt=""
-          className={`absolute inset-0 size-full object-cover transition-opacity duration-[2000ms] ${
-            index === slide ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-      ))}
+      <div ref={photos} className="absolute inset-x-0 -inset-y-[6%]">
+        {HERO_SLIDES.map((item, index) => (
+          <img
+            key={item.slug}
+            src={item.photo}
+            alt=""
+            className={`absolute inset-0 size-full object-cover [transition:opacity_2s,transform_9s_linear] ${
+              index === slide ? 'scale-110 opacity-100' : 'opacity-0'
+            }`}
+          />
+        ))}
+      </div>
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(13_13_12/0.72),rgb(13_13_12/0.2)_70%),linear-gradient(0deg,rgb(13_13_12/0.94),rgb(13_13_12/0.3)_60%,rgb(13_13_12/0.6))]" />
 
       <div className={`relative ${WRAP} pt-32`}>
         <h1 className="text-[clamp(38px,7.4vw,112px)] uppercase leading-[1.04] [font-stretch:112%]">
-          <span className="block font-normal">{t.site.heroTop}</span>
-          <span className="block font-bold">{t.site.heroBottom}</span>
+          <span className="block overflow-clip pt-[0.12em] font-normal">
+            <i className="line-up not-italic">{t.site.heroTop}</i>
+          </span>
+          <span className="block overflow-clip pt-[0.12em] font-bold">
+            <i className="line-up not-italic [animation-delay:0.18s]">{t.site.heroBottom}</i>
+          </span>
         </h1>
-        <p className="mb-10 mt-6 max-w-[44ch] text-lg">{t.site.lead}</p>
-        <form onSubmit={find} className="flex flex-wrap gap-y-3 border-y border-white/30 py-3.5">
+        <p className="rise mb-10 mt-6 max-w-[44ch] text-lg [animation-delay:0.5s]">{t.site.lead}</p>
+        <form
+          onSubmit={find}
+          className="rise flex flex-wrap gap-y-3 border-y border-white/30 py-3.5 [animation-delay:0.7s]"
+        >
           <label className={label}>
             {t.site.sport}
             <select
@@ -135,7 +151,7 @@ function Hero() {
             type="button"
             aria-pressed={index === slide}
             onClick={() => setSlide(index)}
-            className="min-h-11 flex-1 border-t border-white/20 pt-3 text-left text-[0px] uppercase tracking-[0.3em] text-white/70 aria-pressed:border-gold aria-pressed:text-white sm:text-[11px]"
+            className="slide-mark relative min-h-11 flex-1 border-t border-white/20 pt-3 text-left text-[0px] uppercase tracking-[0.3em] text-white/70 aria-pressed:text-white sm:text-[11px]"
           >
             {t.sports[item.key]}
           </button>
@@ -156,12 +172,37 @@ function Stats() {
           className="border-l border-line px-4 text-xs uppercase leading-7 tracking-[0.2em] text-muted md:px-7"
         >
           <strong className="mb-2 block text-[clamp(44px,5vw,76px)] font-extralight leading-none tracking-normal text-ink">
-            {item.value}
+            <CountUp value={item.value} />
           </strong>
           {item.label}
         </p>
       ))}
     </div>
+  );
+}
+
+/** Each word darkens as it is scrolled up the screen. */
+function Statement({ text }: { text: string }) {
+  const line = useRef<HTMLParagraphElement>(null);
+
+  useScroll(() => {
+    line.current?.querySelectorAll('span').forEach((word) => {
+      const lit = word.getBoundingClientRect().top < window.innerHeight * 0.72;
+      word.style.color = lit || prefersCalm() ? '' : '#c9c7c0';
+    });
+  });
+
+  return (
+    <p
+      ref={line}
+      className="mx-auto max-w-[24ch] text-[clamp(28px,4vw,58px)] uppercase leading-[1.3] [font-stretch:112%]"
+    >
+      {text.split(' ').map((word, index) => (
+        <span key={index} className="transition-colors duration-500">
+          {word}{' '}
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -172,9 +213,7 @@ function Introduction() {
     <>
       <section className={`${WRAP} py-[clamp(80px,12vw,180px)] text-center`}>
         <span className={`${KICKER} mb-5 text-gold-dark`}>{t.site.clubKicker}</span>
-        <p className="mx-auto max-w-[24ch] text-[clamp(28px,4vw,58px)] uppercase leading-[1.3] [font-stretch:112%]">
-          {t.site.say}
-        </p>
+        <Statement text={t.site.say} />
       </section>
 
       <section
@@ -201,10 +240,10 @@ function Introduction() {
           title={t.site.outdoor}
           text={t.site.outdoorText}
         />
-        <div className="border-l-4 border-gold bg-gold/10 p-5 md:col-start-10 md:col-end-13 md:self-center">
+        <Reveal className="border-l-4 border-gold bg-gold/10 p-5 md:col-start-10 md:col-end-13 md:self-center">
           <span className={`${KICKER} mb-3 text-gold-dark`}>{t.site.desk}</span>
           <p className="text-sm">{t.site.deskText}</p>
-        </div>
+        </Reveal>
       </section>
     </>
   );
@@ -224,39 +263,70 @@ function Figure({
   height: string;
 }) {
   return (
-    <figure className={className}>
-      <Photo src={photo} className={`w-full ${height}`} />
-      <figcaption className="flex flex-wrap justify-between gap-4 border-b border-line py-4 text-sm text-muted">
-        <b className="text-xs uppercase tracking-[0.3em] text-ink">{title}</b>
-        <span>{text}</span>
-      </figcaption>
-    </figure>
+    <Reveal className={className}>
+      <figure>
+        <div className={`frame overflow-clip ${height}`}>
+          <Photo src={photo} className="size-full" />
+        </div>
+        <figcaption className="flex flex-wrap justify-between gap-4 border-b border-line py-4 text-sm text-muted">
+          <b className="text-xs uppercase tracking-[0.3em] text-ink">{title}</b>
+          <span>{text}</span>
+        </figcaption>
+      </figure>
+    </Reveal>
   );
 }
 
+/**
+ * The section stays on screen while scrolling down moves the row sideways. On small or short
+ * screens, and for people who ask for less motion, it is an ordinary sideways scroller.
+ */
 function Sports() {
   const t = useT();
+  const section = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+
+  useScroll(() => {
+    const rail = section.current;
+    const row = track.current;
+    if (!rail || !row) return;
+    const plain = prefersCalm() || window.innerWidth < 860 || window.innerHeight < 620;
+    const distance = plain ? 0 : Math.max(0, row.scrollWidth - window.innerWidth);
+    rail.dataset.pinned = String(distance > 0);
+    rail.style.height = distance ? `${window.innerHeight + distance}px` : '';
+    row.style.transform = distance
+      ? `translateX(${-clamp(-rail.getBoundingClientRect().top / distance) * distance}px)`
+      : '';
+  });
 
   return (
-    <section id="sports" className="scroll-mt-16 bg-ink py-28 text-white">
-      <div className={WRAP}>
-        <span className={`${KICKER} mb-5 text-gold`}>{t.site.disciplines}</span>
-        <h2 className={HEADING}>{t.site.chooseSport}</h2>
-        <div className="mt-11 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-7 md:grid-cols-3">
-          {SPORT_TILES.map((item) => (
-            <Link key={item.slug} href={`/book?sport=${item.slug}`} className="group">
-              <div className="aspect-[3/4] overflow-clip">
-                <Photo
-                  src={item.photo}
-                  className="size-full transition duration-1000 group-hover:scale-105"
-                />
-              </div>
-              <h3 className="border-b border-white/20 pb-3 pt-5 text-lg uppercase group-hover:border-gold group-hover:text-gold sm:text-[22px]">
-                {t.sports[item.key]}
-              </h3>
-              <p className="mt-2.5 text-[13px] text-white/60">{t.site.sportNotes[item.key]}</p>
-            </Link>
-          ))}
+    <section id="sports" ref={section} className="group/rail scroll-mt-16 bg-ink text-white">
+      <div className="flex flex-col justify-center gap-10 py-24 group-data-[pinned=true]/rail:sticky group-data-[pinned=true]/rail:top-0 group-data-[pinned=true]/rail:h-screen group-data-[pinned=true]/rail:overflow-clip group-data-[pinned=true]/rail:pb-0 group-data-[pinned=true]/rail:pt-14">
+        <div className={`${WRAP} flex flex-wrap items-end justify-between gap-6`}>
+          <div>
+            <span className={`${KICKER} mb-5 text-gold`}>{t.site.disciplines}</span>
+            <h2 className={HEADING}>{t.site.chooseSport}</h2>
+          </div>
+          <p className="text-sm text-white/60">{t.site.explore}</p>
+        </div>
+        <div className="overflow-x-auto group-data-[pinned=true]/rail:overflow-x-visible">
+          <div ref={track} className="flex w-max gap-7 px-[clamp(22px,5vw,64px)]">
+            {SPORT_TILES.map((item) => (
+              <Link
+                key={item.slug}
+                href={`/book?sport=${item.slug}`}
+                className="zoom group w-[clamp(250px,24vw,360px)] flex-none"
+              >
+                <div className="h-[min(52vh,500px)] overflow-clip">
+                  <Photo src={item.photo} className="size-full" />
+                </div>
+                <h3 className="border-b border-white/20 pb-3 pt-5 text-[22px] uppercase transition-colors duration-500 group-hover:border-gold group-hover:text-gold">
+                  {t.sports[item.key]}
+                </h3>
+                <p className="mt-2.5 text-[13px] text-white/60">{t.site.sportNotes[item.key]}</p>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -289,8 +359,8 @@ function HowItWorks() {
           <Photo
             key={photo}
             src={photo}
-            className={`absolute inset-0 size-full transition-opacity duration-1000 ${
-              index === active ? 'opacity-100' : 'opacity-0'
+            className={`absolute inset-0 size-full [transition:opacity_1.3s,transform_2.4s_var(--ease-out-expo)] ${
+              index === active ? 'opacity-100' : 'scale-110 opacity-0'
             }`}
           />
         ))}
@@ -317,28 +387,37 @@ function HowItWorks() {
   );
 }
 
-function Banner({ photo, children }: { photo: string; children: ReactNode }) {
-  return (
-    <section className="relative overflow-clip bg-ink py-[clamp(120px,18vw,220px)] text-center text-white">
-      <Photo src={photo} className="absolute inset-0 size-full" />
-      <div className="absolute inset-0 bg-ink/65" />
-      <div className={`relative ${WRAP}`}>{children}</div>
-    </section>
-  );
-}
-
+/** The night photo grows from a framed picture to the whole screen as the page scrolls. */
 function Night() {
   const t = useT();
+  const section = useRef<HTMLElement>(null);
+  const picture = useRef<HTMLDivElement>(null);
+
+  useScroll(() => {
+    if (!section.current || !picture.current) return;
+    const box = section.current.getBoundingClientRect();
+    const open = prefersCalm() ? 1 : clamp(-box.top / (box.height - window.innerHeight) / 0.7);
+    const side = window.innerWidth < 860 ? 5 : 18;
+    picture.current.style.clipPath = `inset(${20 * (1 - open)}% ${side * (1 - open)}%)`;
+  });
 
   return (
-    <Banner photo="/sports/mini-football.jpg">
-      <h2 className="text-[clamp(38px,7vw,108px)] font-light uppercase leading-[1.04] [font-stretch:112%]">
-        {t.site.nightTop}
-        <br />
-        {t.site.nightBottom}
-      </h2>
-      <p className="mt-5">{t.site.nightText}</p>
-    </Banner>
+    <section ref={section} className="relative h-[220vh] bg-stone">
+      <div className="sticky top-0 flex h-screen items-center justify-center overflow-clip text-center text-white">
+        <div ref={picture} className="absolute inset-0 [clip-path:inset(20%_18%)]">
+          <Photo src="/sports/mini-football.jpg" className="size-full" />
+          <div className="absolute inset-0 bg-ink/45" />
+        </div>
+        <div className={`relative ${WRAP} [text-shadow:0_2px_30px_rgb(0_0_0/0.7)]`}>
+          <h2 className="text-[clamp(38px,7vw,108px)] font-light uppercase leading-[1.04] [font-stretch:112%]">
+            {t.site.nightTop}
+            <br />
+            {t.site.nightBottom}
+          </h2>
+          <p className="mt-5">{t.site.nightText}</p>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -357,7 +436,7 @@ function Club() {
         <p className="mt-6 max-w-[52ch] text-white/60">{t.site.growText}</p>
         <div className="mt-20 grid grid-cols-2 border-y border-white/20 md:grid-cols-4">
           {t.site.tiers.map((tier) => (
-            <div key={tier.name} className="border-l border-white/20 px-5 py-11 md:px-7">
+            <div key={tier.name} className="topline border-l border-white/20 px-5 py-11 md:px-7">
               <h3 className="text-xs uppercase tracking-[0.34em] text-gold">{tier.name}</h3>
               <strong className="mb-2 mt-6 block text-[clamp(48px,6vw,84px)] font-extralight leading-none">
                 {tier.off}
@@ -373,14 +452,32 @@ function Club() {
 
 function CallToAction() {
   const t = useT();
+  const section = useRef<HTMLElement>(null);
+  const picture = useRef<HTMLDivElement>(null);
+
+  useScroll(() => {
+    if (!section.current || !picture.current || prefersCalm()) return;
+    const box = section.current.getBoundingClientRect();
+    if (box.top > window.innerHeight || box.bottom < 0) return;
+    picture.current.style.transform = `translateY(${(box.top - window.innerHeight / 3) * -0.12}px)`;
+  });
 
   return (
-    <Banner photo="/photos/bas2.jpg">
-      <h2 className={HEADING}>{t.site.waiting}</h2>
-      <p className="mb-10 mt-6">{t.site.fillsUp}</p>
-      <Link href="/book" className={`${CTA} border-gold bg-gold text-ink hover:bg-gold/85`}>
-        {t.site.bookCourt}
-      </Link>
-    </Banner>
+    <section
+      ref={section}
+      className="relative overflow-clip bg-ink py-[clamp(120px,18vw,220px)] text-center text-white"
+    >
+      <div ref={picture} className="absolute inset-x-0 -inset-y-[12%]">
+        <Photo src="/photos/bas2.jpg" className="size-full" />
+      </div>
+      <div className="absolute inset-0 bg-ink/65" />
+      <Reveal className={`relative ${WRAP}`}>
+        <h2 className={HEADING}>{t.site.waiting}</h2>
+        <p className="mb-10 mt-6">{t.site.fillsUp}</p>
+        <Link href="/book" className={`${CTA} border-gold text-white`}>
+          {t.site.bookCourt}
+        </Link>
+      </Reveal>
+    </section>
   );
 }

@@ -60,6 +60,7 @@ export const en = {
     desk: 'At the desk',
     deskText:
       'Racket rental, shuttlecocks and cold drinks, added to your bill and settled when you finish.',
+    explore: 'Scroll to explore',
     disciplines: 'Seven disciplines',
     chooseSport: 'Choose your sport',
     sportNotes: {

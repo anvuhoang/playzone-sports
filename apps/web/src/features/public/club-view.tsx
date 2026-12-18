@@ -85,7 +85,7 @@ export function ClubView() {
         {tiers.isPending && <Spinner />}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {list.map((tier) => (
-            <div key={tier.id} className="border border-line bg-white p-5">
+            <div key={tier.id} className="topline border border-line bg-white p-5">
               <h3 className="font-semibold">{tierName(tier.name)}</h3>
               <p className="text-5xl font-semibold">{tier.discountPercent}%</p>
               <p className="text-xs text-muted">{t.pages.offFees}</p>
@@ -138,7 +138,7 @@ export function ClubView() {
 
       <Band eyebrow={t.pages.questions} title={t.pages.aboutClub} white>
         {t.pages.clubFaq.map(([question, answer]) => (
-          <details key={question} className="border-b border-line py-4">
+          <details key={question} className="accordion border-b border-line py-4">
             <summary className="cursor-pointer font-semibold">{question}</summary>
             <p className="mt-2">{answer}</p>
           </details>

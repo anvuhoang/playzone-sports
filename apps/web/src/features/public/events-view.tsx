@@ -110,7 +110,7 @@ export function EventsView() {
             return (
               <li
                 key={item.id}
-                className="flex flex-wrap items-center gap-5 border border-line bg-white p-4"
+                className="rise zoom flex flex-wrap items-center gap-5 border border-line bg-white p-4"
               >
                 <div className="w-16 text-center">
                   <p className="text-3xl font-semibold leading-none">
@@ -121,7 +121,9 @@ export function EventsView() {
                   </p>
                 </div>
                 {photo && (
-                  <img src={photo} alt="" className="hidden h-24 w-40 object-cover sm:block" />
+                  <div className="hidden h-24 w-40 overflow-clip sm:block">
+                    <img src={photo} alt="" className="size-full object-cover" />
+                  </div>
                 )}
                 <div className="min-w-48 flex-1">
                   <p className="text-xs font-bold uppercase tracking-widest text-gold-dark">

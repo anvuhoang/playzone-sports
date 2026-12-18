@@ -10,6 +10,7 @@ import { isOfficePath, MEMBER_LINKS } from '@/components/layout/navigation';
 import { useSignOut } from '@/components/layout/use-sign-out';
 import { Avatar } from '@/components/ui/avatar';
 import { buttonClass } from '@/components/ui/button';
+import { ScrollProgress } from '@/components/motion';
 import { useT } from '@/i18n/locale-provider';
 import { useSession } from '@/lib/session';
 
@@ -52,10 +53,11 @@ export function SiteHeader() {
   return (
     // On the home page the header lies over the photo until the page is scrolled.
     <header
-      className={`top-0 z-30 w-full text-white transition-colors duration-500 ${
+      className={`top-0 z-30 w-full text-white transition-all duration-500 ${
         onHome ? 'fixed' : 'sticky'
-      } ${onHome && !scrolled ? 'bg-transparent' : 'bg-ink'}`}
+      } ${onHome && !scrolled ? 'bg-transparent lg:py-4' : 'bg-ink/95 backdrop-blur-md'}`}
     >
+      <ScrollProgress />
       <div className="flex flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 sm:px-8">
         <Logo />
 
@@ -65,7 +67,7 @@ export function SiteHeader() {
               key={link.href}
               href={link.href}
               aria-current={pathname === link.href ? 'page' : undefined}
-              className="whitespace-nowrap py-1 hover:text-gold aria-[current=page]:text-gold"
+              className="underline-grow whitespace-nowrap py-1 hover:text-gold aria-[current=page]:text-gold"
             >
               {link.text}
             </Link>
@@ -82,7 +84,7 @@ export function SiteHeader() {
               {t.header.login}
             </Link>
           )}
-          <Link href="/book" className={`hidden sm:inline-flex ${buttonClass('light', 'sm')}`}>
+          <Link href="/book" className={`wipe hidden sm:inline-flex ${buttonClass('light', 'sm')}`}>
             {t.header.bookNow}
           </Link>
           {session && (

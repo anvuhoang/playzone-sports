@@ -60,6 +60,7 @@ export const vi: Dictionary = {
     outdoorText: 'Quần vợt, bóng đá sân 5 và sân 7',
     desk: 'Tại quầy',
     deskText: 'Thuê vợt, mua cầu và nước lạnh, ghi vào hóa đơn và thanh toán khi chơi xong.',
+    explore: 'Cuộn để khám phá',
     disciplines: 'Bảy bộ môn',
     chooseSport: 'Chọn môn chơi',
     sportNotes: {
