@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
 import { PageHeader } from '@/components/ui/page-header';
 import { Spinner } from '@/components/ui/spinner';
+import { Stat } from '@/components/ui/stat';
 import { Column, Table } from '@/components/ui/table';
 import { Tag } from '@/components/ui/tag';
 import { useT, useTranslateError } from '@/i18n/locale-provider';
@@ -21,6 +22,14 @@ const timeOf = (timestamp: string) =>
     minute: '2-digit',
     timeZone: 'Asia/Ho_Chi_Minh',
   });
+
+/** "07:00 – 21:00": from the first hour any court is held to the last. */
+function hoursOf(blocks: { startTime: string; endTime: string }[]) {
+  if (blocks.length === 0) return '--';
+  const starts = blocks.map((block) => block.startTime).sort();
+  const ends = blocks.map((block) => block.endTime).sort();
+  return `${starts[0]} – ${ends[ends.length - 1]}`;
+}
 
 /** UC-13: the courts held by tournaments on a date, and who has arrived. */
 export function MatchDayView() {
@@ -130,21 +139,21 @@ export function MatchDayView() {
                   {tournament.sport.name} · <DateRange {...tournament} />
                 </p>
               </div>
-              <p className="text-sm font-semibold tabular-nums">
-                {t.events.arrived}: {tournament.registrations.filter((row) => row.checkedIn).length}{' '}
-                / {tournament.registrations.length}
-              </p>
             </div>
-            <ul className="mb-3 flex flex-wrap gap-2" aria-label={t.events.courts}>
-              {tournament.blocks.map((block) => (
-                <li
-                  key={block.id}
-                  className="border border-line bg-white px-3 py-1.5 text-xs tabular-nums"
-                >
-                  <b>{block.facility.name}</b> {block.startTime}–{block.endTime}
-                </li>
-              ))}
-            </ul>
+            <div className="mb-4 grid gap-4 sm:grid-cols-3">
+              <Stat
+                label={t.events.arrived}
+                value={`${tournament.registrations.filter((row) => row.checkedIn).length} / ${tournament.registrations.length}`}
+              />
+              <Stat
+                label={t.events.courtsHeld}
+                value={new Set(tournament.blocks.map((block) => block.facility.name)).size}
+                hint={[...new Set(tournament.blocks.map((block) => block.facility.name))].join(
+                  ', ',
+                )}
+              />
+              <Stat label={t.events.timeWindow} value={hoursOf(tournament.blocks)} />
+            </div>
             <Table
               columns={columns}
               rows={tournament.registrations}

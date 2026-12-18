@@ -54,7 +54,7 @@ export class StaffPosService {
         payments: true,
       },
       orderBy: { createdAt: 'desc' },
-      take: 50,
+      take: trimmed ? 50 : 300,
     });
   }
 
