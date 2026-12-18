@@ -34,6 +34,14 @@ const VIETNAMESE: Record<string, string> = {
   'Email or phone is required': 'Vui lòng nhập email hoặc số điện thoại',
   'Password is required': 'Vui lòng nhập mật khẩu',
   'Current password is required': 'Vui lòng nhập mật khẩu hiện tại',
+  'Invalid sport category': 'Môn thể thao không hợp lệ',
+  'Court tier is required': 'Vui lòng nhập hạng sân',
+  'Time must be in HH:mm format': 'Giờ phải có định dạng HH:mm',
+  'Price per hour must be a whole number': 'Giá mỗi giờ phải là số nguyên',
+  'Price per hour must be greater than 0': 'Giá mỗi giờ phải lớn hơn 0',
+  'Deposit rate must be between 0 and 1': 'Tỷ lệ cọc phải từ 0 đến 1',
+  'Deposit must be between 0 and 100%': 'Tỷ lệ cọc phải từ 0 đến 100%',
+  'End time must be after start time': 'Giờ kết thúc phải sau giờ bắt đầu',
   // API
   'Validation failed': 'Dữ liệu chưa hợp lệ',
   'Invalid credentials': 'Sai thông tin đăng nhập',
@@ -44,6 +52,10 @@ const VIETNAMESE: Record<string, string> = {
   'Missing authentication token': 'Bạn cần đăng nhập',
   'Invalid or expired authentication token': 'Phiên đăng nhập đã hết hạn',
   'Facility not found': 'Không tìm thấy sân',
+  'Sport category not found': 'Không tìm thấy môn thể thao',
+  'Pricing rule not found': 'Không tìm thấy mức giá',
+  'This time range overlaps an existing active pricing rule':
+    'Khung giờ này chồng lên một mức giá đang hoạt động khác',
   'Facility is currently unavailable': 'Sân hiện không nhận đặt',
   'A court is booked as a whole; quantity must be 1': 'Sân được đặt nguyên sân, số lượng phải là 1',
   // Tournaments (UC-08, UC-13, UC-18)
