@@ -6,6 +6,6 @@ import { PayosService } from './payos.service';
 @Module({
   controllers: [PayosWebhookController],
   providers: [PayosService, PaymentConfirmationService],
-  exports: [PayosService],
+  exports: [PayosService, PaymentConfirmationService],
 })
 export class PaymentsModule {}
