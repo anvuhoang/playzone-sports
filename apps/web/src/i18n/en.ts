@@ -582,6 +582,33 @@ export const en = {
       Platinum: 'Platinum',
     },
   },
+  staffAdmin: {
+    title: 'Staff accounts',
+    intro: 'A locked account cannot sign in or continue using the system.',
+    addStaff: 'Add staff',
+    editStaff: 'Edit staff',
+    name: 'Name',
+    email: 'Email',
+    phone: 'Phone',
+    status: 'Status',
+    active: 'Active',
+    locked: 'Locked',
+    edit: 'Edit',
+    lock: 'Lock',
+    unlock: 'Unlock',
+    create: 'Create account',
+    save: 'Save',
+    cancel: 'Cancel',
+    optionalPassword: 'Password (optional)',
+    tempPasswordHint:
+      'Leave blank to generate a temporary password automatically for the first sign-in.',
+    tempPasswordCreated: 'Staff account created. Temporary password:',
+    created: 'Staff account created.',
+    updated: 'Staff account updated.',
+    lockedDone: 'Staff account locked.',
+    unlockedDone: 'Staff account unlocked.',
+    empty: 'No front-desk staff accounts yet.',
+  },
 };
 
 export type Dictionary = typeof en;

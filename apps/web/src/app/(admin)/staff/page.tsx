@@ -1,6 +1,6 @@
-import { ComingSoon } from '@/components/layout/coming-soon';
+import { StaffAccountsView } from '@/features/auth';
 
 /** UC-19 */
 export default function StaffAccountsPage() {
-  return <ComingSoon screen="staffAccounts" />;
+  return <StaffAccountsView />;
 }

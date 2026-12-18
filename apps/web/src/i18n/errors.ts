@@ -63,6 +63,7 @@ const VIETNAMESE: Record<string, string> = {
   'Must be a whole number': 'Phải là số nguyên',
   'Must be greater than 0': 'Phải lớn hơn 0',
   'Cannot be negative': 'Không được âm',
+  'At least one field must be provided': 'Vui lòng nhập ít nhất một thông tin cần cập nhật',
   // API
   'Validation failed': 'Dữ liệu chưa hợp lệ',
   'Invalid credentials': 'Sai thông tin đăng nhập',
@@ -81,6 +82,7 @@ const VIETNAMESE: Record<string, string> = {
   'Duplicate membership tier in update payload': 'Danh sách hạng hội viên bị trùng lặp',
   'Voucher code already exists': 'Mã voucher đã tồn tại',
   'Voucher not found': 'Không tìm thấy voucher',
+  'Staff account not found': 'Không tìm thấy tài khoản nhân viên',
   'Facility is currently unavailable': 'Sân hiện không nhận đặt',
   'A court is booked as a whole; quantity must be 1': 'Sân được đặt nguyên sân, số lượng phải là 1',
   // Tournaments (UC-08, UC-13, UC-18)
