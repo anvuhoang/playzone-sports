@@ -28,6 +28,7 @@
     "db:migrate": "pnpm --filter @playzone/api db:migrate",
     "db:deploy": "pnpm --filter @playzone/api db:deploy",
     "db:seed": "pnpm --filter @playzone/api db:seed",
+    "db:demo": "pnpm --filter @playzone/api db:demo",
     "db:studio": "pnpm --filter @playzone/api db:studio"
   },
   "lint-staged": {
