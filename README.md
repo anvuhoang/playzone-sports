@@ -14,6 +14,9 @@ schedule, so the same hour cannot be sold twice.
 
 The interface is available in Vietnamese and English.
 
+Course project for **MSIS5723 — Information System Analysis and Design**, Group 07, University of
+Information Technology (UIT).
+
 ![Home page](docs/images/home.jpg)
 
 |                                                 |                                               |

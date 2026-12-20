@@ -1,6 +1,6 @@
 # Testing Guide
 
-PlayZone aligns its automated and manual testing strategy directly with **Chapter 4 (Implementation and Testing)** of the IS201 / MSIS5723 report.
+PlayZone aligns its automated and manual testing strategy directly with **Chapter 4 (Implementation and Testing)** of the MSIS5723 report.
 
 ---
 

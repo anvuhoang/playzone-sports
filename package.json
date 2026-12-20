@@ -2,7 +2,7 @@
   "name": "playzone-sports",
   "version": "1.0.0",
   "private": true,
-  "description": "PlayZone - Sports Field Management and Booking System (MSIS5723 / IS201 Group 07)",
+  "description": "PlayZone - Sports Field Management and Booking System (MSIS5723 Group 07)",
   "packageManager": "pnpm@9.15.0",
   "engines": {
     "node": ">=20.0.0",

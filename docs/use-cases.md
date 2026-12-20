@@ -1,6 +1,6 @@
 # Use Case Traceability Matrix (UC-01 to UC-20)
 
-This document maps all **20 Use Cases** from the IS201 / MSIS5723 specification directly to their codebase modules, database models, and key business rules so any contributor can pick up a Use Case and implement it consistently. For exact financial, loyalty, and `UTC+7` formulas, see **[Business Rules & Formulas](business-rules.md)**.
+This document maps all **20 Use Cases** from the MSIS5723 specification directly to their codebase modules, database models, and key business rules so any contributor can pick up a Use Case and implement it consistently. For exact financial, loyalty, and `UTC+7` formulas, see **[Business Rules & Formulas](business-rules.md)**.
 
 Status: **Done** works end to end; **Partial** has only the named piece; **Not started** has at most an empty module or placeholder page. Update your row in the same PR as the code. Owners are split by feature area.
 
