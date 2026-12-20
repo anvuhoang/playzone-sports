@@ -30,6 +30,9 @@ const VIETNAMESE: Record<string, string> = {
   'Invalid email format': 'Email không đúng định dạng',
   'Invalid Vietnamese phone number format': 'Số điện thoại không đúng định dạng',
   'Password must be at least 8 characters': 'Mật khẩu phải có ít nhất 8 ký tự',
+  'Password must be at most 72 characters': 'Mật khẩu tối đa 72 ký tự',
+  'Password needs at least one letter and one number':
+    'Mật khẩu cần có ít nhất một chữ cái và một chữ số',
   'Passwords do not match': 'Mật khẩu nhập lại không khớp',
   'Email or phone is required': 'Vui lòng nhập email hoặc số điện thoại',
   'Password is required': 'Vui lòng nhập mật khẩu',
@@ -73,6 +76,8 @@ const VIETNAMESE: Record<string, string> = {
   // API
   'Validation failed': 'Dữ liệu chưa hợp lệ',
   'Invalid credentials': 'Sai thông tin đăng nhập',
+  'ThrottlerException: Too Many Requests': 'Bạn thử quá nhiều lần, vui lòng đợi một phút',
+  'Session has ended, please sign in again': 'Phiên đã kết thúc, vui lòng đăng nhập lại',
   'Account is locked': 'Tài khoản đã bị khóa',
   'Account is locked or no longer exists': 'Tài khoản đã bị khóa hoặc không còn tồn tại',
   'Email or phone number is already registered': 'Email hoặc số điện thoại đã được đăng ký',

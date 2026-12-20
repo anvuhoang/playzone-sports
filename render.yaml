@@ -1,0 +1,47 @@
+# Render Blueprint: the API and its database. The web app is deployed on Vercel.
+# See docs/deployment.md.
+databases:
+  - name: playzone-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: '16'
+    databaseName: playzone_db
+    user: playzone
+
+services:
+  - type: web
+    name: playzone-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    # The free plan has no pre-deploy step, so pending migrations are applied at start-up.
+    dockerCommand: sh -c "node_modules/.bin/prisma migrate deploy && node dist/main"
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: playzone-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      # The port Render expects a web service on.
+      - key: API_PORT
+        value: '10000'
+      # Render's load balancer sits in front, so the visitor's address comes from X-Forwarded-For.
+      - key: TRUST_PROXY
+        value: '1'
+      # Asked for when the Blueprint is first created.
+      - key: CORS_ORIGIN
+        sync: false
+      - key: PAYOS_CLIENT_ID
+        sync: false
+      - key: PAYOS_API_KEY
+        sync: false
+      - key: PAYOS_CHECKSUM_KEY
+        sync: false
+      - key: PAYOS_RETURN_URL
+        sync: false
+      - key: PAYOS_CANCEL_URL
+        sync: false

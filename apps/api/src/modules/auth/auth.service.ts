@@ -10,6 +10,9 @@ import { ChangePasswordDto, LoginDto, RegisterDto, UpdateProfileDto } from '@pla
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/prisma.service';
 
+/** Compared against when no account matches, so both cases take about as long. */
+const DUMMY_HASH = bcrypt.hashSync('no-account-has-this-password', 10);
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -61,7 +64,8 @@ export class AuthService {
       where: { OR: [{ email: dto.identifier }, { phone: dto.identifier }] },
     });
 
-    if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
+    const matches = await bcrypt.compare(dto.password, user?.passwordHash ?? DUMMY_HASH);
+    if (!user || !matches) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
@@ -69,14 +73,8 @@ export class AuthService {
       throw new UnauthorizedException('Account is locked');
     }
 
-    const accessToken = await this.jwtService.signAsync({
-      sub: user.id,
-      email: user.email,
-      role: user.role,
-    });
-
     return {
-      accessToken,
+      accessToken: await this.signToken(user),
       user: {
         id: user.id,
         fullName: user.fullName,
@@ -128,11 +126,24 @@ export class AuthService {
       throw new BadRequestException('Current password is incorrect');
     }
 
-    await this.prisma.user.update({
+    const updated = await this.prisma.user.update({
       where: { id: userId },
-      data: { passwordHash: await bcrypt.hash(dto.newPassword, 10) },
+      data: {
+        passwordHash: await bcrypt.hash(dto.newPassword, 10),
+        tokenVersion: { increment: 1 },
+      },
     });
-    return { message: 'Password changed successfully' };
+    // Every older token stops working, so the caller gets a new one to stay signed in.
+    return { message: 'Password changed successfully', accessToken: await this.signToken(updated) };
+  }
+
+  private signToken(user: { id: string; email: string; role: string; tokenVersion: number }) {
+    return this.jwtService.signAsync({
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      ver: user.tokenVersion,
+    });
   }
 
   /** Turns a unique-constraint violation on email/phone into 409 instead of 500. */
