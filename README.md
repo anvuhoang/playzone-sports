@@ -1,240 +1,253 @@
 # PlayZone — Sports Field Management & Booking System
 
-> **Course Project:** MSIS5723 / IS201 — Information System Analysis and Design (Group 07, UIT)
+[![CI](https://github.com/anvuhoang/playzone-sports/actions/workflows/ci.yml/badge.svg)](https://github.com/anvuhoang/playzone-sports/actions/workflows/ci.yml)
+![Node](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=nodedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 
-PlayZone is a centralized multi-sport facility management and reservation platform operating across **seven sports** (**Badminton, Pickleball, Mini-football, Tennis, Basketball, Volleyball, and Swimming**). It unifies online customer bookings, front-desk counter POS operations, loyalty rewards, and tournament court scheduling on a single real-time schedule with atomic double-booking protection.
+PlayZone runs the bookings of a multi-sport complex: **badminton, pickleball, mini-football, tennis,
+basketball, volleyball and swimming**. Members book and pay a deposit online, staff serve walk-in
+customers at the front desk, and administrators manage courts, prices and revenue. Everyone works on one
+schedule, so the same hour cannot be sold twice.
 
-|                        |                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| :--------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Web Application**    | `http://localhost:3000` (Next.js 15 App Router, Feature-based architecture)                                                                                                                                                                                                                                                                                                                                           |
-| **REST API & Swagger** | `http://localhost:4000/api/v1` · Interactive OpenAPI UI at `http://localhost:4000/api/docs`                                                                                                                                                                                                                                                                                                                           |
-| **Documentation**      | [Architecture](docs/architecture.md) · [Database & Schema](docs/database.md) · [20 Use Cases](docs/use-cases.md) · [Business Rules & Formulas](docs/business-rules.md) · [REST API](docs/api.md) · [Concurrency & Slot Locking](docs/concurrency-locking.md) · [Configuration](docs/configuration.md) · [Development Guide](docs/development-guide.md) · [Testing](docs/testing.md) · [Contributing](CONTRIBUTING.md) |
+The interface is available in Vietnamese and English.
 
----
+Course project for **MSIS5723 — Information System Analysis and Design**, Group 07, University of
+Information Technology (UIT).
+
+![Home page](docs/images/home.jpg)
+
+|                                                 |                                               |
+| :---------------------------------------------: | :-------------------------------------------: |
+|    ![Court booking](docs/images/booking.jpg)    |   ![Front desk](docs/images/front-desk.jpg)   |
+|           **Member:** live court grid           | **Staff:** today's schedule and counter sales |
+| ![Reports dashboard](docs/images/dashboard.jpg) |                                               |
+|   **Admin:** revenue and utilisation reports    |                                               |
 
 ## Contents
 
-1. [What It Does](#what-it-does)
-2. [Tech Stack](#tech-stack)
-3. [How It Fits Together](#how-it-fits-together)
-4. [Quick Start](#quick-start)
-5. [Seeded Demo Accounts & Sample Data](#seeded-demo-accounts--sample-data)
-6. [Project Structure](#project-structure)
-7. [Command Reference](#command-reference)
-8. [CI/CD & Docker Containers](#cicd--docker-containers)
-9. [Project Scope & Known Limits](#project-scope--known-limits)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+- [Testing and Quality](#testing-and-quality)
+- [Security](#security)
+- [Deployment](#deployment)
+- [Project Structure](#project-structure)
+- [Documentation](#documentation)
+- [Scope and Known Limits](#scope-and-known-limits)
+- [Team](#team)
 
----
+## Features
 
-## What It Does
+**Members**
 
-> **Current state:** this is the team's starting framework. Only **UC-01** and **UC-02** work end to end. Shared
-> slot locking, pricing and payment confirmation are ready for the booking use cases. The list below is the
-> **target** scope; per-use-case status is in [docs/use-cases.md](docs/use-cases.md).
+- Register and sign in with an email or phone number.
+- See free hours on a live court grid and hold the chosen ones for 10 minutes.
+- Pay the deposit by **PayOS VietQR**, with tier discounts, vouchers or points.
+- Cancel or reschedule. From 24 hours ahead the deposit is refunded; later it is kept.
+- Follow the membership tier and point history, and register for tournaments.
 
-**Customers (Guests & Members — `UC-01` to `UC-08`)**
+**Front desk**
 
-- Browse seven sport categories and inspect a real-time **Time-Slot Grid** color-coded by status (`Available`, `Locked`, `Booked`, `Maintenance`, `Tournament`), supporting both whole-court rentals and capacity-based swimming pool sessions.
-- Temporarily lock selected slots during checkout, apply membership tier discounts, promotional vouchers, or redeemed loyalty points, and confirm bookings via **PayOS VietQR** bank transfer (with synchronized 10-minute QR & slot lock expiry).
-- Cancel or reschedule upcoming reservations within complex policy windows (`>= 24h` deposit refund / free reschedule; `< 24h` deposit forfeiture).
-- Track membership tiers (`Standard`, `Silver`, `Gold`, `Platinum`), point transaction history, and register for open tournaments/events.
+- Book walk-in customers on the same schedule as online members.
+- Check customers in, add rentals and drinks, check them out and issue the invoice.
+- Check in tournament participants.
 
-**Front-Desk Staff (`UC-09` to `UC-13`)**
+**Administration**
 
-- Create walk-in reservations on the exact same centralized schedule as online customers to eliminate peak-hour double-booking.
-- Perform customer arrival check-in, attach counter add-on services (racket/ball/swim gear rentals and beverages) to active sessions, and process final check-out settlements with automated invoice generation and loyalty point accrual.
-- View tournament court allocations and check in registered event participants on site.
+- Manage sports, courts, opening hours, maintenance and pricing (regular or peak, weekday or weekend).
+- Manage membership tiers, vouchers and staff accounts.
+- Schedule tournaments, which block their courts.
+- Follow revenue and court utilisation, and export them to CSV, Excel or PDF.
 
-**Administrators (`UC-14` to `UC-20`)**
-
-- Manage sport categories, courts/lanes, operating hours, facility maintenance closures, and dynamic pricing rules (regular vs. peak hours, weekdays vs. weekends).
-- Configure membership tier thresholds, point multipliers, promotional voucher codes, and front-desk staff accounts (`ACTIVE` / `LOCKED`).
-- Schedule multi-day tournaments with atomic bulk-blocking across multiple courts/lanes, and generate revenue & court utilization reports with CSV / Excel / PDF export.
-
----
-
-## Tech Stack
-
-| Layer                     | Technology                                                                                                                                                   |
-| :------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Monorepo & Build**      | `pnpm` workspaces (`v9.15.0`) + **Turborepo** (`turbo.json`)                                                                                                 |
-| **Shared Contracts**      | `@playzone/shared` — TypeScript Enums, DTO types, and **Zod** validation schemas                                                                             |
-| **Frontend (`apps/web`)** | **Next.js 15** (App Router), **React 19**, TypeScript, **Tailwind CSS v4**, **TanStack Query v5**, Lucide Icons                                              |
-| **Backend (`apps/api`)**  | **NestJS 11** (Modular 3-Layer Boundary–Control–Entity), **Swagger / OpenAPI**, Zod Pipe, Global Envelope Interceptor & Exception Filter                     |
-| **Database & ORM**        | **PostgreSQL 16** + **Prisma ORM v6** (Multi-file domain schema in `apps/api/prisma/schema/*.prisma`)                                                        |
-| **Auth & Payments**       | Bearer **JWT** (`@nestjs/jwt`), **bcrypt**, Role Guards (`MEMBER`, `STAFF`, `ADMIN`), **PayOS VietQR** (`@payos/node` + `qrcode.react`, signed HMAC webhook) |
-| **Quality & CI**          | **ESLint 9** (Flat Config), **Prettier**, **Husky + lint-staged**, **Jest**, **GitHub Actions CI**, Multi-stage **Dockerfiles**                              |
-
----
-
-## How It Fits Together
+## Architecture
 
 ```mermaid
 flowchart LR
-  subgraph Client["Browser"]
-    Web["Next.js 15 Web App<br/>(apps/web — Port 3000)"]
-  end
+  Web["Web app<br/>Next.js · apps/web · :3000"]
+  Api["REST API<br/>NestJS · apps/api · :4000"]
+  Shared["@playzone/shared<br/>enums, types, Zod schemas"]
+  DB[("PostgreSQL 16")]
+  PayOS["PayOS"]
 
-  subgraph SharedPkg["Compile-Time Contract"]
-    Shared["@playzone/shared<br/>(Enums + DTOs + Zod)"]
-  end
-
-  subgraph Server["Backend & Persistence"]
-    Api["NestJS 11 REST API<br/>(apps/api — Port 4000)"]
-    PG[("PostgreSQL 16<br/>(Docker — Port 5432)")]
-  end
-
-  Web -.->|"shared types & validation"| Shared
-  Api -.->|"shared types & validation"| Shared
-  Web -->|"HTTP JSON /api/v1/*"| Api
-  Api -->|"Prisma Client + Row Locks"| PG
+  Web -->|"JSON over HTTP, JWT"| Api
+  Api -->|"Prisma, row locks"| DB
+  Api -->|"payment links"| PayOS
+  PayOS -->|"signed webhook"| Api
+  Web -.-> Shared
+  Api -.-> Shared
 ```
 
----
+- **One contract.** The web app and the API validate with the same Zod schemas.
+- **Layered API.** Controllers handle HTTP and roles, services hold the business rules, Prisma stores.
+- **No double booking.** Courts are locked in a database transaction before a slot is checked and saved.
+  See [Concurrency and slot locking](docs/concurrency-locking.md).
 
-## Quick Start
+## Tech Stack
 
-### 1. Prerequisites
+| Area     | Technology                                                                  |
+| :------- | :-------------------------------------------------------------------------- |
+| Web      | Next.js 15 (App Router), React 19, Tailwind CSS v4, TanStack Query v5       |
+| API      | NestJS 11, Zod, Swagger / OpenAPI                                           |
+| Data     | PostgreSQL 16, Prisma 6                                                     |
+| Sign-in  | JWT, bcrypt, role guards (`MEMBER`, `STAFF`, `ADMIN`), rate limit, Helmet   |
+| Payments | PayOS VietQR with a signed webhook                                          |
+| Monorepo | pnpm workspaces, Turborepo                                                  |
+| Quality  | ESLint 9, Prettier, Husky, Jest, Vitest, Playwright, GitHub Actions, Docker |
 
-- **Node.js** `>= 20` (v22 LTS or v24 recommended)
-- **pnpm** `>= 9` — enable via Node's built-in Corepack:
-  ```bash
-  # macOS / Linux / Windows Admin Terminal:
-  corepack enable pnpm
+## Getting Started
 
-  # Windows standard PowerShell (no Admin required):
-  corepack enable --install-directory "$env:APPDATA\npm" pnpm
-  ```
-- **Docker Desktop** (for running PostgreSQL 16 locally)
+### Prerequisites
 
-### 2. Configure Environment & Install Dependencies
+- **Node.js** 20 or later (CI uses 22)
+- **pnpm** 9, through Corepack: `corepack enable pnpm`
+  (Windows without administrator rights:
+  `corepack enable --install-directory "$env:APPDATA\npm" pnpm`)
+- **Docker Desktop**, for PostgreSQL
+
+### Run it locally
 
 ```bash
-# macOS / Linux / Git Bash:
+git clone https://github.com/anvuhoang/playzone-sports.git
+cd playzone-sports
+
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 
-# (Or in Windows PowerShell: Copy-Item apps\api\.env.example apps\api\.env; Copy-Item apps\web\.env.example apps\web\.env.local)
-
 pnpm install
+pnpm db:up          # start PostgreSQL
+pnpm db:generate    # generate the Prisma client
+pnpm db:deploy      # apply the migrations
+pnpm db:seed        # demo accounts and sample data
+pnpm dev            # web and API
 ```
 
-### 3. Start PostgreSQL, Run Migrations & Seed Sample Data
+| Service      | Address                             |
+| :----------- | :---------------------------------- |
+| Web app      | http://localhost:3000               |
+| API          | http://localhost:4000/api/v1        |
+| Swagger UI   | http://localhost:4000/api/docs      |
+| Health check | http://localhost:4000/api/v1/health |
+
+The settings are described in [Configuration](docs/configuration.md). With empty PayOS keys, payment is
+simulated and no money moves.
+
+### Demo accounts
+
+| Role   | Email                | Password        | Lands on     |
+| :----- | :------------------- | :-------------- | :----------- |
+| Admin  | `admin@playzone.vn`  | `PlayZone@2026` | `/dashboard` |
+| Staff  | `staff@playzone.vn`  | `PlayZone@2026` | `/pos`       |
+| Member | `member@playzone.vn` | `PlayZone@2026` | `/book`      |
+
+These passwords are public and for development only; in production the seed requires `SEED_PASSWORD`.
+The seed also creates the membership tiers, courts, sample prices, counter items, vouchers, bookings and
+tournaments.
+
+### Commands
+
+| Command                    | What it does                                 |
+| :------------------------- | :------------------------------------------- |
+| `pnpm dev`                 | Run the web app and the API                  |
+| `pnpm dev:web` / `dev:api` | Run only one of them                         |
+| `pnpm build`               | Build every package for production           |
+| `pnpm lint` / `typecheck`  | Check the code                               |
+| `pnpm format`              | Format with Prettier                         |
+| `pnpm db:migrate`          | Create a migration after changing the schema |
+| `pnpm db:studio`           | Browse the database                          |
+| `pnpm db:down`             | Stop PostgreSQL                              |
+
+## Testing and Quality
+
+| Level           | Tool              | Command         | Needs                                   |
+| :-------------- | :---------------- | :-------------- | :-------------------------------------- |
+| Unit (API, web) | Jest, Vitest      | `pnpm test`     | Nothing else                            |
+| Integration     | Jest + PostgreSQL | `pnpm test:int` | A disposable database in `DATABASE_URL` |
+| End to end      | Playwright        | `pnpm test:e2e` | `E2E_DATABASE_URL` and Chromium         |
+
+The end-to-end tests cover registration and sign-in, online booking, the front desk and administration.
+Setup is in the [Testing guide](docs/testing.md).
+
+Every push and pull request to `dev` or `main` runs
+[GitHub Actions](.github/workflows/ci.yml): migration check, formatting, lint, type check, all three test
+levels, the production build and both Docker images.
+
+## Security
+
+- Passwords are hashed with bcrypt and need 8 – 72 characters with a letter and a number.
+- Sign-in, registration and password change are rate limited.
+- Changing the password signs out the other sessions.
+- Every protected endpoint checks the role on the server.
+- Production refuses to start without its own `JWT_SECRET`, and turns Swagger off by default.
+- The PayOS webhook is accepted only with a valid signature.
+
+## Deployment
+
+The web app is set up for **Vercel** ([vercel.json](apps/web/vercel.json)) and the API with its database
+for **Render** ([render.yaml](render.yaml)). Follow the [deployment guide](docs/deployment.md), which also
+lists the limits of the free plans.
+
+Both apps have a Dockerfile, built from the repository root:
 
 ```bash
-pnpm db:up
-pnpm db:generate
-pnpm db:migrate
-pnpm db:seed
+docker build -f apps/api/Dockerfile -t playzone-api .
+docker build -f apps/web/Dockerfile --build-arg NEXT_PUBLIC_API_URL=https://<api>/api/v1 -t playzone-web .
 ```
-
-### 4. Start Development Servers
-
-```bash
-pnpm dev
-```
-
-- **Website:** http://localhost:3000
-- **Swagger API Docs:** http://localhost:4000/api/docs
-- **Health Check:** http://localhost:4000/api/v1/health
-
----
-
-## Seeded Demo Accounts & Sample Data
-
-Running `pnpm db:seed` (`apps/api/prisma/seed.ts`) populates the database with:
-
-- **4 Membership Tiers:** `Standard` (0 pts), `Silver` (500 pts, 5% off), `Gold` (1,500 pts, 10% off), `Platinum` (3,000 pts, 15% off).
-- **7 Sports & Facilities:** badminton ×6, pickleball ×4, mini-football ×4 (two 5-a-side, two 7-a-side), tennis, basketball and volleyball ×2 each (`maxCapacity = 1`), and one 25 m pool session (`maxCapacity = 20`), with regular (`06:00–17:00`) and peak (`17:00–22:00`) pricing rules. 7-a-side pitches have their own, higher prices. All prices are samples.
-- **4 Counter Add-on Items:** Racket rental, shuttlecock tube, mineral water, and electrolyte drink.
-- **Sample vouchers, bookings and tournaments** (`prisma/demo-data.ts`): upcoming, played and cancelled bookings of the demo member, a court in play and a walk-in for today, and two tournaments. Dates count from the first seeding.
-- **3 Demo Accounts** (all using password **`PlayZone@2026`**):
-
-| Role       | Email                | Phone        | Password        | Portal Route |
-| :--------- | :------------------- | :----------- | :-------------- | :----------- |
-| **Admin**  | `admin@playzone.vn`  | `0900000001` | `PlayZone@2026` | `/dashboard` |
-| **Staff**  | `staff@playzone.vn`  | `0900000002` | `PlayZone@2026` | `/pos`       |
-| **Member** | `member@playzone.vn` | `0900000003` | `PlayZone@2026` | `/book`      |
-
----
 
 ## Project Structure
 
 ```text
 playzone-sports/
-├── .github/
-│   ├── workflows/ci.yml             # Automated CI: Prisma validate, format, lint, typecheck, test, build
-│   └── PULL_REQUEST_TEMPLATE.md     # PR checklist mapped to UC-01..UC-20
-├── .husky/pre-commit                # Runs lint-staged (ESLint + Prettier) before every git commit
-├── .vscode/                         # Shared Format-on-Save settings & recommended extensions
 ├── apps/
-│   ├── api/                         # @playzone/api — NestJS 11 Backend
-│   │   ├── prisma/
-│   │   │   ├── schema/              # Multi-file Prisma schema (8 domain .prisma files)
-│   │   │   └── seed.ts              # Idempotent database seeder
-│   │   ├── src/
-│   │   │   ├── common/              # JwtAuthGuard, RolesGuard, ZodValidationPipe, Filters, Interceptors
-│   │   │   ├── config/              # Zod startup environment validation
-│   │   │   ├── modules/             # Feature modules: auth, facilities, bookings, staff-pos, loyalty, tournaments, reports, health
-│   │   │   ├── prisma/              # Global PrismaModule & PrismaService
-│   │   │   ├── app.module.ts
-│   │   │   └── main.ts              # Bootstrap, CORS, /api/v1 prefix, Swagger /api/docs
-│   │   └── Dockerfile               # Multi-stage production container
-│   └── web/                         # @playzone/web — Next.js 15 Frontend
-│       ├── src/
-│       │   ├── app/                 # Thin App Router pages grouped by (auth), (customer), (staff), (admin)
-│       │   ├── features/            # Domain slices (1-to-1 with API): auth, facilities, bookings, staff-pos, loyalty, tournaments, reports
-│       │   ├── components/          # Shared UI primitives (ui/) & app shell (layout/)
-│       │   ├── providers/           # TanStack QueryClientProvider
-│       │   └── lib/                 # Typed apiFetch envelope client & VND formatters
-│       └── Dockerfile               # Multi-stage standalone production container
-├── packages/
-│   └── shared/                      # @playzone/shared — Shared TypeScript Enums, DTOs & Zod schemas
-├── docs/                            # Complete technical & team documentation suite
-├── docker-compose.yml               # Local PostgreSQL 16 service
-├── eslint.config.mjs                # Root ESLint 9 flat configuration
-├── pnpm-workspace.yaml              # Workspace package discovery
-├── tsconfig.base.json               # Shared strict TypeScript compiler options
-└── turbo.json                       # Turborepo task pipeline & build cache configuration
+│   ├── api/                  NestJS REST API
+│   │   ├── prisma/           Schema (one file per domain), migrations, seed
+│   │   ├── src/modules/      auth, bookings, facilities, loyalty, payments,
+│   │   │                     reports, staff-pos, tournaments, health
+│   │   └── test/             Integration tests
+│   └── web/                  Next.js web app
+│       ├── src/app/          Pages, grouped by role
+│       ├── src/features/     One folder per domain
+│       ├── src/i18n/         Vietnamese and English texts
+│       └── e2e/              Playwright tests
+├── packages/shared/          Types and validation used by both apps
+├── docs/                     Project documentation
+└── docker-compose.yml        Local PostgreSQL
 ```
 
----
+## Documentation
 
-## Command Reference
+| Document                                       | About                               |
+| :--------------------------------------------- | :---------------------------------- |
+| [Architecture](docs/architecture.md)           | Layers and how the packages fit     |
+| [Database](docs/database.md)                   | Schema and relationships            |
+| [Use cases](docs/use-cases.md)                 | Each feature mapped to the code     |
+| [Business rules](docs/business-rules.md)       | Prices, deposits, points, time zone |
+| [REST API](docs/api.md)                        | Conventions and endpoints           |
+| [Concurrency](docs/concurrency-locking.md)     | How slots are locked                |
+| [Configuration](docs/configuration.md)         | Environment variables               |
+| [Development guide](docs/development-guide.md) | How to add a feature                |
+| [Testing](docs/testing.md)                     | How to run and write tests          |
+| [Deployment](docs/deployment.md)               | Vercel and Render                   |
+| [Contributing](CONTRIBUTING.md)                | Branches, commits and pull requests |
 
-| Command                       | Description                                                                                |
-| :---------------------------- | :----------------------------------------------------------------------------------------- |
-| `pnpm dev`                    | Start `@playzone/shared` (watch), `@playzone/api` (`:4000`), and `@playzone/web` (`:3000`) |
-| `pnpm dev:api`                | Run only the NestJS backend (and shared types)                                             |
-| `pnpm dev:web`                | Run only the Next.js frontend (and shared types)                                           |
-| `pnpm build`                  | Production build across `shared` -> `api` & `web` via Turborepo                            |
-| `pnpm lint`                   | Run ESLint 9 across all TypeScript/React source files (`--max-warnings=0`)                 |
-| `pnpm typecheck`              | Run `tsc --noEmit` across all workspaces                                                   |
-| `pnpm test`                   | Run unit tests across all workspaces via Turborepo                                         |
-| `pnpm format`                 | Format all `.ts`, `.tsx`, `.json`, `.md`, and `.yml` files with Prettier                   |
-| `pnpm db:up` / `pnpm db:down` | Start or stop the local PostgreSQL 16 Docker container                                     |
-| `pnpm db:generate`            | Regenerate Prisma Client from `apps/api/prisma/schema/*.prisma`                            |
-| `pnpm db:migrate`             | Create and apply a new Prisma SQL migration in development                                 |
-| `pnpm db:seed`                | Seed default tiers, demo accounts, 7 sports, pricing rules, and add-ons                    |
-| `pnpm db:studio`              | Launch Prisma Studio GUI at `http://localhost:5555`                                        |
+## Scope and Known Limits
 
----
+- Online deposits and reschedule differences go through PayOS; counter payments are recorded as cash or
+  bank transfer.
+- Tournaments cover scheduling, court blocking, registration and check-in, not brackets or live scores.
+- Rentals and drinks are billed to a booking being played; there is no separate shop.
+- There is no "forgot password", because the system sends no email.
+- The sign-in token is kept in the browser's local storage, not in an `httpOnly` cookie.
+- All prices are sample values.
 
-## CI/CD & Docker Containers
+## Team
 
-- **Continuous Integration (`.github/workflows/ci.yml`):** Triggered on every push and Pull Request targeting `dev` or `main`. Runs `pnpm install --frozen-lockfile`, `prisma validate`, `prisma generate`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:int`, and `pnpm build`, then builds both Docker images.
-- **Production Container Builds:** Multi-stage Dockerfiles are provided for both apps and must be built from the **monorepo root** context:
-  ```bash
-  docker build -f apps/api/Dockerfile -t playzone-api .
-  docker build -f apps/web/Dockerfile -t playzone-web .
-  ```
-
----
-
-## Project Scope & Known Limits
-
-Aligned with **Chapter 1 (Scope & Limitations)** of the IS201 / MSIS5723 report:
-
-- **PayOS VietQR & Dev Fallback:** Online deposits (`UC-04`), peak-reschedule deltas (`UC-06`), and counter QR settlements (`UC-12`) integrate with live **PayOS VietQR** links and signed webhooks (`/api/v1/payments/payos/webhook`), while still supporting cash/manual transfer when PayOS keys are left blank in local development.
-- **Facility-Focused Tournament Module:** Tournament support covers event creation, atomic multi-court bulk-blocking (`UC-18`), member registration (`UC-08`), and on-site check-in (`UC-13`); automated bracket trees and live match scoring are out of scope.
-- **Counter POS Add-ons Only:** Equipment rental and beverage billing are tied to active court/pool bookings (`UC-11`) rather than operating as a standalone e-commerce storefront or Gym/PT subscription system.
+| Member             | Area                                            |
+| :----------------- | :---------------------------------------------- |
+| Vũ Hoàng Ân (lead) | Architecture, accounts, online booking          |
+| Ngô Hồng Ân        | Membership and the front desk                   |
+| Nguyễn Vũ Hiếu     | Courts, maintenance and tournaments             |
+| Trần Hữu Thắng     | Pricing, promotions, staff accounts and reports |

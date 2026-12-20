@@ -1,6 +1,6 @@
-import { ComingSoon } from '@/components/layout/coming-soon';
+import { LoyaltyAdminView } from '@/features/loyalty';
 
 /** UC-17 */
 export default function LoyaltyPage() {
-  return <ComingSoon screen="loyalty" />;
+  return <LoyaltyAdminView />;
 }

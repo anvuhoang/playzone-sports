@@ -49,3 +49,17 @@ export function splitIntoHours({ startTime, endTime }: TimeRange): TimeRange[] {
   }
   return slots;
 }
+
+/** Today's calendar date at the complex, as "YYYY-MM-DD". */
+export function localToday(now = new Date()): string {
+  return new Date(now.getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+/** Every calendar date from start to end, both included, as @db.Date values. */
+export function datesBetween(startDate: string, endDate: string, maxDays: number): Date[] {
+  const start = parseBookingDate(startDate).getTime();
+  const days = (parseBookingDate(endDate).getTime() - start) / 86_400_000 + 1;
+  if (days < 1) throw new RangeError('End date cannot be before start date');
+  if (days > maxDays) throw new RangeError(`The period must not be longer than ${maxDays} days`);
+  return Array.from({ length: days }, (_, index) => new Date(start + index * 86_400_000));
+}

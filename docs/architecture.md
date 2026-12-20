@@ -25,7 +25,7 @@ Turborepo (`turbo.json`) enforces topological build ordering (`"dependsOn": ["^b
 
 ## 2. Three-Layer Mapping (Boundary — Control — Entity)
 
-In accordance with the **Information System Analysis and Design (IS201 / MSIS5723)** specification, the codebase maps directly to the UML **Boundary — Control — Entity** pattern:
+In accordance with the **Information System Analysis and Design (MSIS5723)** specification, the codebase maps directly to the UML **Boundary — Control — Entity** pattern:
 
 | UML Layer                     | Codebase Location                                                             | Core Responsibilities                                                                                                                                                                                                     |
 | :---------------------------- | :---------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

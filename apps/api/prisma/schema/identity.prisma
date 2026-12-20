@@ -3,6 +3,8 @@ model User {
   fullName         String
   email            String     @unique
   phone            String     @unique
+  /// Raised to sign out every token issued before (password change).
+  tokenVersion     Int      @default(0)
   passwordHash     String
   role             UserRole   @default(MEMBER)
   status           UserStatus @default(ACTIVE)

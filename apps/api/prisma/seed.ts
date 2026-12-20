@@ -63,7 +63,11 @@ async function main() {
   });
 
   // 2. Demo Accounts (Admin, Staff, Member)
-  const defaultPasswordHash = await bcrypt.hash('PlayZone@2026', 10);
+  // The demo password is public, so a production database needs its own.
+  if (process.env.NODE_ENV === 'production' && !process.env.SEED_PASSWORD) {
+    throw new Error('Set SEED_PASSWORD before seeding a production database');
+  }
+  const defaultPasswordHash = await bcrypt.hash(process.env.SEED_PASSWORD || 'PlayZone@2026', 10);
 
   await prisma.user.upsert({
     where: { email: 'admin@playzone.vn' },

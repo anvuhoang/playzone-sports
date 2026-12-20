@@ -1,6 +1,6 @@
-import { ComingSoon } from '@/components/layout/coming-soon';
+import { MatchDayView } from '@/features/tournaments';
 
 /** UC-13 */
 export default function MatchDayPage() {
-  return <ComingSoon screen="matchDay" />;
+  return <MatchDayView />;
 }

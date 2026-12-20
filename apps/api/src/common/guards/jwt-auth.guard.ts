@@ -7,6 +7,8 @@ export interface AuthenticatedUser {
   sub: string;
   email: string;
   role: string;
+  /** The account's tokenVersion when the token was issued. */
+  ver?: number;
 }
 
 @Injectable()
@@ -34,10 +36,13 @@ export class JwtAuthGuard implements CanActivate {
     // not when the token expires. The role also comes from the database.
     const account = await this.prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { status: true, role: true },
+      select: { status: true, role: true, tokenVersion: true },
     });
     if (!account || account.status !== 'ACTIVE') {
       throw new UnauthorizedException('Account is locked or no longer exists');
+    }
+    if ((payload.ver ?? 0) !== account.tokenVersion) {
+      throw new UnauthorizedException('Session has ended, please sign in again');
     }
 
     (request as Request & { user: AuthenticatedUser }).user = { ...payload, role: account.role };
