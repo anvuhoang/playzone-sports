@@ -7,7 +7,7 @@ PlayZone aligns its automated and manual testing strategy directly with **Chapte
 ## 1. Running Tests
 
 ```bash
-# Run all workspace test suites via Turborepo
+# Unit tests: Jest for the API, Vitest for the web app
 pnpm test
 
 # Run NestJS unit tests in watch mode during TDD
@@ -16,9 +16,18 @@ pnpm --filter @playzone/api test:watch
 # Integration tests: need a migrated, disposable PostgreSQL in DATABASE_URL (they insert rows)
 pnpm test:int
 
+# End-to-end tests: Playwright drives a browser against the built API and web app
+pnpm --filter @playzone/web exec playwright install chromium   # once
+E2E_DATABASE_URL="postgresql://playzone:playzone_secret@localhost:5432/playzone_db" pnpm test:e2e
+# PowerShell: $env:E2E_DATABASE_URL="postgresql://..."; pnpm test:e2e
+
 # Generate Jest test coverage report for @playzone/api
 pnpm --filter @playzone/api test:cov
 ```
+
+The end-to-end tests live in `apps/web/e2e/`. Each run creates a new schema (`e2e_<time>`) in
+`E2E_DATABASE_URL`, migrates and seeds it, and leaves the other schemas alone. They start their own API
+(port 4100) and web build (port 3100), with PayOS simulated.
 
 ---
 

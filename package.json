@@ -21,6 +21,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:int": "pnpm --filter @playzone/api test:int",
+    "test:e2e": "pnpm --filter @playzone/web test:e2e",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
     "db:generate": "pnpm --filter @playzone/api db:generate",
