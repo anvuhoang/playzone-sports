@@ -26,6 +26,7 @@ COPY --from=builder /app/apps/api/package.json ./apps/api/package.json
 COPY --from=builder /app/apps/api/node_modules ./apps/api/node_modules
 COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
+COPY apps/api/docker-start.sh ./apps/api/docker-start.sh
 
 WORKDIR /app/apps/api
 EXPOSE 4000
