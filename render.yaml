@@ -17,7 +17,8 @@ services:
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
     # The free plan has no pre-deploy step, so pending migrations are applied at start-up.
-    dockerCommand: sh -c "node_modules/.bin/prisma migrate deploy && node dist/main"
+    # A script, because Render does not keep a quoted "a && b" command together.
+    dockerCommand: sh docker-start.sh
     healthCheckPath: /api/v1/health
     envVars:
       - key: DATABASE_URL
