@@ -27,6 +27,9 @@ Both deploy from the GitHub repository. Merge the code you want to publish into 
    pnpm db:seed
    ```
 
+   For a demonstration, follow with `pnpm db:demo` in the same terminal, on the day itself: it adds a month
+   of bookings, customers at the desk and a tournament for that day. It takes a few minutes online.
+
    Close that terminal afterwards, so later commands do not run against the online database. Without
    `SEED_PASSWORD` the accounts get the public development password.
 
