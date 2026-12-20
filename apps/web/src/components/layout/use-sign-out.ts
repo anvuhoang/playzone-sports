@@ -1,16 +1,12 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useQueryClient } from '@tanstack/react-query';
 import { setSession } from '@/lib/session';
 
 export function useSignOut() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-
   return () => {
     setSession(null);
-    queryClient.clear(); // do not show the previous user's cached data
-    router.push('/');
+    // A full load, not router.push: a guarded page reacts to the lost session by sending the
+    // visitor to /login, which would win. It also drops the previous user's cached data.
+    window.location.assign('/');
   };
 }
