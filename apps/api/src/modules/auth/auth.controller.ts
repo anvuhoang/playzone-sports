@@ -11,6 +11,7 @@ import {
   UsePipes,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import {
   ChangePasswordDto,
   changePasswordSchema,
@@ -32,6 +33,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
+  @UseGuards(ThrottlerGuard)
   @ApiOperation({ summary: 'UC-01: Register a new Member account' })
   @UsePipes(new ZodValidationPipe(registerSchema))
   register(@Body() dto: RegisterDto) {
@@ -39,6 +41,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @UseGuards(ThrottlerGuard)
   @ApiOperation({ summary: 'UC-02: Authenticate user and return JWT' })
   @UsePipes(new ZodValidationPipe(loginSchema))
   login(@Body() dto: LoginDto) {
@@ -68,7 +71,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'UC-02: Change the current password' })
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(ThrottlerGuard, JwtAuthGuard)
   changePassword(
     @Req() req: Request & { user: AuthenticatedUser },
     @Body(new ZodValidationPipe(changePasswordSchema)) dto: ChangePasswordDto,

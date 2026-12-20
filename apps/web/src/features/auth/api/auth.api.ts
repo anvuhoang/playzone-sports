@@ -17,5 +17,5 @@ export const authApi = {
   updateProfile: (dto: UpdateProfileDto) =>
     apiFetch<Profile>('/auth/me', { method: 'PATCH', body: JSON.stringify(dto) }),
   changePassword: (dto: ChangePasswordDto) =>
-    post<{ message: string }>('/auth/change-password', dto),
+    post<{ message: string; accessToken: string }>('/auth/change-password', dto),
 };

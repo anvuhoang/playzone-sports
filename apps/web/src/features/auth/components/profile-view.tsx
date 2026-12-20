@@ -48,7 +48,12 @@ export function ProfileView() {
   const password = useZodForm({
     schema: changePasswordSchema,
     submit: authApi.changePassword,
-    onSuccess: (_result, form) => form.reset(),
+    onSuccess: ({ accessToken }, form) => {
+      // The old token was revoked with the old password.
+      const session = getSession();
+      if (session) setSession({ ...session, accessToken });
+      form.reset();
+    },
   });
 
   if (profile.isPending) return <Spinner />;

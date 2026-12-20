@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { newPasswordSchema } from './auth.schema';
 
 const VN_PHONE_REGEX = /^(0|\+84)[0-9]{9,10}$/;
 
 const optionalPassword = z.preprocess(
   (value) => (value === '' || value === undefined || value === null ? undefined : value),
-  z.string().min(8, 'Password must be at least 8 characters').max(100).optional(),
+  newPasswordSchema.optional(),
 );
 
 export const createStaffSchema = z.object({
