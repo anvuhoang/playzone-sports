@@ -9,9 +9,9 @@ This document is the **single source of truth** for all monetary, discount, depo
 ### Currency (`VND` Integer Arithmetic)
 
 - All monetary columns and API fields (`pricePerHour`, `facilitySubtotal`, `discountAmount`, `depositRequired`, `addonSubtotal`, `totalAmount`, `grandTotal`) are stored and transmitted as **non-negative integers in VND** (e.g., `150000` = `150.000 ₫`).
-- Never use floating-point numbers for stored money. Whenever a percentage or multiplier is applied, **round to the nearest `1,000 VND`** (or `Math.round(...)` to integer VND — standard rule below uses `Math.round(value)` to integer VND so `100%` audit sums reconcile to the exact dong).
+- Never use floating-point numbers for stored money. Whenever a percentage or multiplier is applied, **round to the nearest `1,000 VND`** (or `Math.round(...)` to integer VND - standard rule below uses `Math.round(value)` to integer VND so `100%` audit sums reconcile to the exact dong).
 
-### Timezone (`Asia/Ho_Chi_Minh` — `UTC+7`)
+### Timezone (`Asia/Ho_Chi_Minh` - `UTC+7`)
 
 - The sports complex operates physically in Ho Chi Minh City (**`UTC+7`**, no daylight saving time).
 - **`bookingDate` / `blockDate`:** Stored as calendar date `YYYY-MM-DD` (`@db.Date`) representing the local date at the complex.
@@ -53,11 +53,11 @@ Paginated list endpoints accept `?page=1&limit=20` (`limit` capped at `100`) and
 For each requested 1-hour slot `[startTime, endTime)` on `bookingDate` (`UTC+7`):
 
 1. **Determine `DayType`:**
-   - Monday–Friday -> `WEEKDAY`
-   - Saturday–Sunday -> `WEEKEND`
+   - Monday-Friday -> `WEEKDAY`
+   - Saturday-Sunday -> `WEEKEND`
 2. **Match `PricingRule`:**
    - Filter active `PricingRule` rows by `(sportId, facility.tier, dayType)` where `rule.startTime <= slot.startTime && slot.endTime <= rule.endTime`.
-   - Regular hours default to `06:00–17:00` (`REGULAR`, `depositRate = 0.30`); Peak hours default to `17:00–22:00` (`PEAK`, `depositRate = 0.50`).
+   - Regular hours default to `06:00-17:00` (`REGULAR`, `depositRate = 0.30`); Peak hours default to `17:00-22:00` (`PEAK`, `depositRate = 0.50`).
 3. **Compute Slot Line Cost (`BookingSlot`):**
    - `slotDurationHours = (endMinutes - startMinutes) / 60`
    - `unitPrice = PricingRule.pricePerHour`
@@ -78,7 +78,7 @@ If the customer is a logged-in `MEMBER` with a `MembershipTier` (`Standard: 0%`,
 $$\text{tierDiscount} = \text{Math.round}\left(\text{facilitySubtotal} \times \frac{\text{tier.discountPercent}}{100}\right)$$
 $$\text{afterTier} = \text{facilitySubtotal} - \text{tierDiscount}$$
 
-### Step 2: Promotional Voucher Discount (Optional — max 1 voucher per booking)
+### Step 2: Promotional Voucher Discount (Optional - max 1 voucher per booking)
 
 A `PromotionVoucher` is valid only if `isActive === true`, `NOW()` is within `[validFrom, validTo]`, `(usageLimit === null || usedCount < usageLimit)`, and `facilitySubtotal >= minBookingTotal`:
 
@@ -132,8 +132,8 @@ Only bookings in `LOCKED` or `CONFIRMED` status whose first slot has **not yet s
 - Target slot(s) must belong to the **same sport** and pass the atomic availability lock check.
 - **Price Difference Settlement:**
   - Recompute `newFacilitySubtotal`, `newNetFacilityAmount`, and `newDepositRequired` using the target slot's `PricingRule`:
-  - **Case A (`newDepositRequired > depositPaid` — e.g., moving from Regular to Peak hours):** Collect simulated additional deposit `extraDeposit = newDepositRequired - depositPaid` (`PaymentType.DEPOSIT`), then update the booking slots.
-  - **Case B (`newDepositRequired <= depositPaid` — e.g., moving to equal or cheaper hours):** No extra payment needed at reschedule time (`UC-06` Flow `7a`). Keep existing `depositPaid` on the booking; it will be credited in full against the final bill at Check-out (`UC-12`)!
+  - **Case A (`newDepositRequired > depositPaid` - e.g., moving from Regular to Peak hours):** Collect simulated additional deposit `extraDeposit = newDepositRequired - depositPaid` (`PaymentType.DEPOSIT`), then update the booking slots.
+  - **Case B (`newDepositRequired <= depositPaid` - e.g., moving to equal or cheaper hours):** No extra payment needed at reschedule time (`UC-06` Flow `7a`). Keep existing `depositPaid` on the booking; it will be credited in full against the final bill at Check-out (`UC-12`)!
 
 ---
 

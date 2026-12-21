@@ -122,7 +122,7 @@ export function DaySchedule({ sports, sport, date, bookings, onSport, onPick }: 
                   return (
                     <span
                       key={`${booking.id}-${slot.startTime}`}
-                      title={`${name} · ${slot.startTime} – ${slot.endTime}`}
+                      title={`${name} · ${slot.startTime} - ${slot.endTime}`}
                       className={`flex h-9 min-w-0 items-center border px-1.5 font-semibold ${BOOKING_TONES[booking.status]}`}
                       style={{ gridRow: line, gridColumn: `${from + 2} / ${until + 2}` }}
                     >

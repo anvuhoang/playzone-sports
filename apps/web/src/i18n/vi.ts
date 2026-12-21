@@ -2,7 +2,7 @@ import type { Dictionary } from './en';
 
 export const vi: Dictionary = {
   meta: {
-    title: 'PlayZone — Hệ thống quản lý và đặt sân thể thao',
+    title: 'PlayZone - Hệ thống quản lý và đặt sân thể thao',
     description: 'Đặt sân khu thể thao đa môn, bán hàng tại quầy, tích điểm và quản lý giải đấu.',
   },
   common: {
@@ -125,7 +125,7 @@ export const vi: Dictionary = {
     joinClub: 'Gia nhập câu lạc bộ',
     footer: {
       about: 'Khu thể thao đa môn với sân chơi, hồ bơi 25 m, cho thuê dụng cụ và tổ chức giải đấu.',
-      address: '12 Đường Ví Dụ, Thủ Đức, TP. Hồ Chí Minh',
+      address: 'Khu phố 6, Linh Trung, Thủ Đức, TP. Hồ Chí Minh',
       hours: 'Mở cửa hằng ngày 06:00 đến 22:00',
       play: 'Vui chơi',
       policies: 'Chính sách',
@@ -598,13 +598,16 @@ export const vi: Dictionary = {
       swimming: 'Giữa khu, ngoài trời',
     },
     visit: [
-      ['Địa chỉ', 'Khu thể thao PlayZone, 12 Đường Ví Dụ, Thủ Đức, TP. Hồ Chí Minh'],
+      [
+        'Địa chỉ',
+        'Khu thể thao PlayZone, Trường Đại học Công nghệ Thông tin (UIT), Khu phố 6, Linh Trung, Thủ Đức, TP. Hồ Chí Minh',
+      ],
       ['Giờ mở cửa', 'Tất cả các ngày, 06:00 đến 22:00'],
       [
         'Đường vào',
         'Vào bằng cổng chính và nhận sân tại lễ tân. Xe máy gửi bên phải, ô tô bên trái.',
       ],
-      ['Liên hệ', 'Hotline 1900 0000 · hello@playzone.example'],
+      ['Liên hệ', 'Hotline 1900 6868 · support@playzone.vn'],
     ],
     perks: [
       'Đặt sân và xem lịch sử online',
@@ -649,7 +652,7 @@ export const vi: Dictionary = {
     from: 'Từ 17:00',
     perHour: 'Mỗi giờ',
     perSwimmer: 'Mỗi người',
-    weekdays: 'T2 – T6',
+    weekdays: 'T2 - T6',
     weekend: 'Cuối tuần',
     freeToday: 'Còn trống hôm nay,',
     open: 'còn chỗ',
@@ -657,7 +660,7 @@ export const vi: Dictionary = {
     full: 'kín',
     book: 'Đặt sân',
     mapTitle: 'Toàn cảnh khu thể thao',
-    address: '12 Đường Ví Dụ, Thủ Đức',
+    address: 'UIT, Linh Trung, Thủ Đức',
     chooseOnPlan: 'Chọn môn trong danh sách hoặc trên sơ đồ.',
     seeHours: 'Xem giờ trống',
     now: 'Ngay lúc này',
@@ -719,7 +722,7 @@ export const vi: Dictionary = {
       ['Khán đài', 'Ghế ngồi cạnh Nhà A và sân 7.'],
     ],
     routes: [
-      ['Xe máy', 'Cổng chính đường Ví Dụ. Gửi xe bên phải.'],
+      ['Xe máy', 'Vào bằng cổng chính của UIT. Gửi xe bên phải.'],
       ['Ô tô', 'Cùng cổng, bãi ô tô bên trái. Tối cuối tuần hay kín.'],
       ['Xe buýt', 'Trạm “PlayZone”, đi bộ hai phút đến cổng.'],
     ],
@@ -812,7 +815,7 @@ export const vi: Dictionary = {
         text: 'Hai sân trong nhà, lưới chỉnh được cho nam, nữ và lứa trẻ.',
         spec: [
           ['Mặt sân', 'Sàn vinyl'],
-          ['Cao lưới', '2,24 – 2,43 m'],
+          ['Cao lưới', '2,24 - 2,43 m'],
           ['Ánh sáng', '500 lux'],
         ],
         rent: [
@@ -824,9 +827,9 @@ export const vi: Dictionary = {
         at: 'Khu phía tây',
         text: 'Hồ 25 m năm làn, lọc nước cả ngày. Đặt theo giờ, mỗi lượt tối đa 20 người.',
         spec: [
-          ['Độ sâu', '1,2 – 1,8 m'],
+          ['Độ sâu', '1,2 - 1,8 m'],
           ['Làn bơi', '5'],
-          ['Nhiệt độ', '27 – 29 °C'],
+          ['Nhiệt độ', '27 - 29 °C'],
         ],
         rent: [
           ['Khăn', 15000],
@@ -910,7 +913,7 @@ export const vi: Dictionary = {
     pricePerHour: 'Giá mỗi giờ',
     deposit: 'Cọc',
     status: 'Trạng thái',
-    weekday: 'Thứ 2 – 6',
+    weekday: 'Thứ 2 - 6',
     weekend: 'Thứ 7, CN',
     regular: 'Giờ thường',
     peak: 'Cao điểm',

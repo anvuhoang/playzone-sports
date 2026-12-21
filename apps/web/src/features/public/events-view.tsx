@@ -31,7 +31,7 @@ export function EventsView() {
   const dates = (item: OpenTournament) => {
     const from = names.day(item.startDate.slice(0, 10));
     const to = names.day(item.endDate.slice(0, 10));
-    return from === to ? from : `${from} – ${to}`;
+    return from === to ? from : `${from} - ${to}`;
   };
 
   return (

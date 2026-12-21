@@ -5,7 +5,7 @@ export function DateRange({ startDate, endDate }: { startDate: string; endDate: 
   const end = formatDate(endDate);
   return (
     <span className="whitespace-nowrap tabular-nums">
-      {start === end ? start : `${start} – ${end}`}
+      {start === end ? start : `${start} - ${end}`}
     </span>
   );
 }

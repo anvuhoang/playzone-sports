@@ -110,7 +110,7 @@ export function PricingRulesView() {
       cell: (row) => (
         <div className="flex flex-wrap items-center gap-2">
           <span className={`tabular-nums ${row.isActive ? '' : 'text-muted'}`}>
-            {row.startTime} – {row.endTime}
+            {row.startTime} - {row.endTime}
           </span>
           {row.timeSlotTier === TimeSlotTier.PEAK && <Tag tone="warning">{t.pricing.peak}</Tag>}
         </div>

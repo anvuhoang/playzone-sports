@@ -514,7 +514,7 @@ export function escapeCsvCell(value: string | number | null | undefined): string
 
 export function buildRevenueReportCsv(report: RevenueReport): string {
   const rows: Array<Array<string | number>> = [
-    ['PlayZone Sports Complex — Revenue & Utilization Report'],
+    ['PlayZone Sports Complex - Revenue & Utilization Report'],
     ['Period', `${report.filters.fromDate} to ${report.filters.toDate}`],
     ['Sport Filter', report.filters.sportName ?? 'All sports'],
     ['Generated At (UTC)', report.generatedAt],

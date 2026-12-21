@@ -56,7 +56,7 @@ export const listPricingRulesQuerySchema = z.object({
     .optional(),
 });
 
-/** Web form contract where admins enter deposit as 0–100% before converting to a 0–1 rate. */
+/** Web form contract where admins enter deposit as 0-100% before converting to a 0-1 rate. */
 export const pricingRuleFormSchema = z
   .object({
     facilityTier: pricingRuleFields.facilityTier,

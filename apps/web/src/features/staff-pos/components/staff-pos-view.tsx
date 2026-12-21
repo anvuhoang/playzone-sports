@@ -150,7 +150,7 @@ export function StaffPosView() {
       header: t.pos.time,
       cell: (row) => (
         <span className="whitespace-nowrap tabular-nums">
-          {row.slots[0] ? `${row.slots[0].startTime} – ${row.slots[0].endTime}` : '--'}
+          {row.slots[0] ? `${row.slots[0].startTime} - ${row.slots[0].endTime}` : '--'}
         </span>
       ),
     },

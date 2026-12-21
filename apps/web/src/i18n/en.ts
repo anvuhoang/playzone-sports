@@ -1,7 +1,7 @@
 /** English texts. Its shape is the contract: `vi.ts` must provide every key, or the build fails. */
 export const en = {
   meta: {
-    title: 'PlayZone — Sports Field Management & Booking System',
+    title: 'PlayZone - Sports Field Management & Booking System',
     description: 'Multi-sport complex booking, front-desk POS, loyalty, and tournament management.',
   },
   common: {
@@ -125,7 +125,7 @@ export const en = {
     joinClub: 'Join the club',
     footer: {
       about: 'A multi-sport centre with courts, a 25 m pool, equipment rental and tournaments.',
-      address: '12 Example Street, Thu Duc, Ho Chi Minh City',
+      address: 'Quarter 6, Linh Trung, Thu Duc, Ho Chi Minh City',
       hours: 'Open daily 06:00 to 22:00',
       play: 'Play',
       policies: 'Policies',
@@ -608,13 +608,16 @@ export const en = {
       swimming: 'Centre, outdoor',
     },
     visit: [
-      ['Address', 'PlayZone Sports Complex, 12 Example Street, Thu Duc, Ho Chi Minh City'],
+      [
+        'Address',
+        'PlayZone Sports Complex, University of Information Technology (UIT), Quarter 6, Linh Trung, Thu Duc, Ho Chi Minh City',
+      ],
       ['Opening hours', 'Every day, 06:00 to 22:00'],
       [
         'Arriving',
         'Enter by the main gate and check in at reception. Motorbikes park on the right, cars on the left.',
       ],
-      ['Contact', 'Hotline 1900 0000 · hello@playzone.example'],
+      ['Contact', 'Hotline 1900 6868 · support@playzone.vn'],
     ],
     perks: [
       'Online booking and history',
@@ -640,7 +643,7 @@ export const en = {
     from: 'From 17:00',
     perHour: 'Per hour',
     perSwimmer: 'Per swimmer',
-    weekdays: 'Mon – Fri',
+    weekdays: 'Mon - Fri',
     weekend: 'Weekend',
     freeToday: 'Free today,',
     open: 'open',
@@ -648,7 +651,7 @@ export const en = {
     full: 'full',
     book: 'Book',
     mapTitle: 'Around the complex',
-    address: '12 Example Street, Thu Duc',
+    address: 'UIT, Linh Trung, Thu Duc',
     chooseOnPlan: 'Choose a sport on the list or the plan.',
     seeHours: 'See free hours',
     now: 'Right now',
@@ -710,7 +713,7 @@ export const en = {
       ['Spectators', 'Benches beside Hall A and the 7-a-side pitches.'],
     ],
     routes: [
-      ['By motorbike', 'Main gate on Example Street. Park on the right.'],
+      ['By motorbike', 'Enter by the UIT main gate. Park on the right.'],
       ['By car', 'Same gate, car park on the left. It fills up on weekend evenings.'],
       ['By bus', 'Stop “PlayZone”, two minutes on foot from the gate.'],
     ],
@@ -803,7 +806,7 @@ export const en = {
         text: 'Two indoor courts with adjustable nets for men, women and youth heights.',
         spec: [
           ['Surface', 'Sports vinyl'],
-          ['Net height', '2.24 – 2.43 m'],
+          ['Net height', '2.24 - 2.43 m'],
           ['Lighting', '500 lux'],
         ],
         rent: [
@@ -815,9 +818,9 @@ export const en = {
         at: 'West side',
         text: 'A 25 m pool with five lanes, filtered all day. Booked by the hour, up to 20 swimmers in a session.',
         spec: [
-          ['Depth', '1.2 – 1.8 m'],
+          ['Depth', '1.2 - 1.8 m'],
           ['Lanes', '5'],
-          ['Water', '27 – 29 °C'],
+          ['Water', '27 - 29 °C'],
         ],
         rent: [
           ['Towel', 15000],
@@ -902,7 +905,7 @@ export const en = {
     pricePerHour: 'Price per hour',
     deposit: 'Deposit',
     status: 'Status',
-    weekday: 'Mon – Fri',
+    weekday: 'Mon - Fri',
     weekend: 'Sat, Sun',
     regular: 'Regular',
     peak: 'Peak',

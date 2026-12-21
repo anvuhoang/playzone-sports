@@ -166,7 +166,7 @@ function Payment({ booking, onRedirect }: { booking: BookingView; onRedirect: ()
                       ` × ${slot.quantity} ${t.booking.people}`}
                   </span>
                   <span>
-                    {slot.startTime} – {slot.endTime}
+                    {slot.startTime} - {slot.endTime}
                   </span>
                   <span>{formatVnd(slot.amount)}</span>
                 </li>
@@ -296,7 +296,7 @@ function Success({ booking }: { booking: BookingView }) {
             <div key={`${slot.facilityId}-${slot.startTime}`} className="flex justify-between">
               <dt className="text-muted">{names.court(slot.facilityName)}</dt>
               <dd className="font-semibold">
-                {slot.startTime} – {slot.endTime}
+                {slot.startTime} - {slot.endTime}
               </dd>
             </div>
           ))}

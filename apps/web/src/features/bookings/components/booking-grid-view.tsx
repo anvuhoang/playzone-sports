@@ -324,8 +324,8 @@ function SportBanner({ sport }: { sport: SportAvailability }) {
             </dt>
             <dd className="text-lg font-semibold">
               {prices.length > 0
-                ? `${formatVnd(Math.min(...prices))} – ${formatVnd(Math.max(...prices))}`
-                : '—'}
+                ? `${formatVnd(Math.min(...prices))} - ${formatVnd(Math.max(...prices))}`
+                : '-'}
             </dd>
           </div>
         </dl>

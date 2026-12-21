@@ -72,7 +72,7 @@ export const createVoucherSchema = z
       .trim()
       .transform((value) => value.toUpperCase())
       .refine((value) => VOUCHER_CODE_REGEX.test(value), {
-        message: 'Voucher code must be 3–32 uppercase letters, digits, hyphens, or underscores',
+        message: 'Voucher code must be 3-32 uppercase letters, digits, hyphens, or underscores',
       }),
     description: z.string().trim().max(255).optional().default(''),
     discountType: z.nativeEnum(DiscountType),
@@ -115,7 +115,7 @@ export const createVoucherFormSchema = z
       .trim()
       .transform((value) => value.toUpperCase())
       .refine((value) => VOUCHER_CODE_REGEX.test(value), {
-        message: 'Voucher code must be 3–32 uppercase letters, digits, hyphens, or underscores',
+        message: 'Voucher code must be 3-32 uppercase letters, digits, hyphens, or underscores',
       }),
     description: z.string().trim().max(255).optional().default(''),
     discountType: z.nativeEnum(DiscountType),

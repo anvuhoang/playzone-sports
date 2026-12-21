@@ -2,10 +2,10 @@
 
 Welcome to the PlayZone monorepo! Before writing code, please read these three short documents first:
 
-1. **[System Architecture](docs/architecture.md)** — How `@playzone/shared`, `@playzone/api` (3-Layer), and `@playzone/web` (Feature-based) fit together.
-2. **[20 Use Cases Matrix](docs/use-cases.md)** — Exact mapping from `UC-01`..`UC-20` to database models, backend modules, and frontend features.
-3. **[Business Rules & Formulas](docs/business-rules.md)** — Canonical money, discount stacking, deposit, 24h cancellation/reschedule, loyalty point, and `UTC+7` timezone formulas.
-4. **[Team Development Guide](docs/development-guide.md)** — Step-by-step walkthrough for building a feature end-to-end.
+1. **[System Architecture](docs/architecture.md)** - How `@playzone/shared`, `@playzone/api` (3-Layer), and `@playzone/web` (Feature-based) fit together.
+2. **[20 Use Cases Matrix](docs/use-cases.md)** - Exact mapping from `UC-01`..`UC-20` to database models, backend modules, and frontend features.
+3. **[Business Rules & Formulas](docs/business-rules.md)** - Canonical money, discount stacking, deposit, 24h cancellation/reschedule, loyalty point, and `UTC+7` timezone formulas.
+4. **[Team Development Guide](docs/development-guide.md)** - Step-by-step walkthrough for building a feature end-to-end.
 
 ---
 
