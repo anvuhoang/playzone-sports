@@ -127,10 +127,10 @@ If all four commands exit `0`, GitHub Actions CI (`.github/workflows/ci.yml`) is
 Always target the specific workspace that needs the dependency instead of installing everything at the root:
 
 ```bash
-# Add a library to Backend (@playzone/api) — e.g., exceljs for UC-20 export
+# Add a library to Backend (@playzone/api) - e.g., exceljs for UC-20 export
 pnpm --filter @playzone/api add exceljs
 
-# Add a UI library to Frontend (@playzone/web) — e.g., recharts for UC-20 charts
+# Add a UI library to Frontend (@playzone/web) - e.g., recharts for UC-20 charts
 pnpm --filter @playzone/web add recharts
 
 # Add a validation utility to Shared (@playzone/shared)

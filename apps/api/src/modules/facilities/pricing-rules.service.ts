@@ -21,7 +21,7 @@ export interface PricingOverlapCandidate {
 
 /**
  * Checks whether [startTime, endTime) overlaps any active rule for the same court tier.
- * Adjacent bands like 06:00–17:00 and 17:00–22:00 do not overlap.
+ * Adjacent bands like 06:00-17:00 and 17:00-22:00 do not overlap.
  */
 export function hasPricingOverlap(
   existingRules: PricingOverlapCandidate[],

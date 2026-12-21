@@ -1,4 +1,4 @@
-# PlayZone — Sports Field Management & Booking System
+# PlayZone - Sports Field Management & Booking System
 
 [![CI](https://github.com/anvuhoang/playzone-sports/actions/workflows/ci.yml/badge.svg)](https://github.com/anvuhoang/playzone-sports/actions/workflows/ci.yml)
 ![Node](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=nodedotjs&logoColor=white)
@@ -14,7 +14,7 @@ schedule, so the same hour cannot be sold twice.
 
 The interface is available in Vietnamese and English.
 
-Course project for **MSIS5723 — Information System Analysis and Design**, Group 07, University of
+Course project for **MSIS5723 - Information System Analysis and Design**, Group 07, University of
 Information Technology (UIT).
 
 ![Home page](docs/images/home.jpg)
@@ -177,7 +177,7 @@ levels, the production build and both Docker images.
 
 ## Security
 
-- Passwords are hashed with bcrypt and need 8 – 72 characters with a letter and a number.
+- Passwords are hashed with bcrypt and need 8 - 72 characters with a letter and a number.
 - Sign-in, registration and password change are rate limited.
 - Changing the password signs out the other sessions.
 - Every protected endpoint checks the role on the server.

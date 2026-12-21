@@ -23,9 +23,9 @@ Turborepo (`turbo.json`) enforces topological build ordering (`"dependsOn": ["^b
 
 ---
 
-## 2. Three-Layer Mapping (Boundary — Control — Entity)
+## 2. Three-Layer Mapping (Boundary - Control - Entity)
 
-In accordance with the **Information System Analysis and Design (MSIS5723)** specification, the codebase maps directly to the UML **Boundary — Control — Entity** pattern:
+In accordance with the **Information System Analysis and Design (MSIS5723)** specification, the codebase maps directly to the UML **Boundary - Control - Entity** pattern:
 
 | UML Layer                     | Codebase Location                                                             | Core Responsibilities                                                                                                                                                                                                     |
 | :---------------------------- | :---------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -91,7 +91,7 @@ apps/web/src/
 
 ### Strict Dependency Rules on the Frontend
 
-1. **`app/` imports from `features/`, never vice versa.** A `page.tsx` file should be 5–15 lines long and simply render a view exported by `@/features/<domain>`.
+1. **`app/` imports from `features/`, never vice versa.** A `page.tsx` file should be 5-15 lines long and simply render a view exported by `@/features/<domain>`.
 2. **Encapsulate features via `index.ts`.** Outside a feature folder, always import from `@/features/bookings` (its barrel `index.ts`), never deep-import `@/features/bookings/components/internal-slot-cell`.
 3. **`components/ui/` must remain domain-free.** Do not import `Booking` or `Tournament` business objects into `components/ui/`; keep domain components inside their own `features/<domain>/components/`.
 

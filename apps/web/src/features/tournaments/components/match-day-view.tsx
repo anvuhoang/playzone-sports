@@ -23,12 +23,12 @@ const timeOf = (timestamp: string) =>
     timeZone: 'Asia/Ho_Chi_Minh',
   });
 
-/** "07:00 – 21:00": from the first hour any court is held to the last. */
+/** "07:00 - 21:00": from the first hour any court is held to the last. */
 function hoursOf(blocks: { startTime: string; endTime: string }[]) {
   if (blocks.length === 0) return '--';
   const starts = blocks.map((block) => block.startTime).sort();
   const ends = blocks.map((block) => block.endTime).sort();
-  return `${starts[0]} – ${ends[ends.length - 1]}`;
+  return `${starts[0]} - ${ends[ends.length - 1]}`;
 }
 
 /** UC-13: the courts held by tournaments on a date, and who has arrived. */

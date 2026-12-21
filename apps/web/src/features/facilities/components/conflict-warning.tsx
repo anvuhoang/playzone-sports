@@ -16,7 +16,7 @@ export function ConflictWarning({ conflicts }: { conflicts: BookingConflict[] })
         {conflicts.map((conflict) => (
           <li key={`${conflict.bookingCode}-${conflict.date}-${conflict.startTime}`}>
             <span className="font-semibold">{conflict.bookingCode}</span> · {conflict.facilityCode}{' '}
-            · {formatDate(conflict.date)} {conflict.startTime}–{conflict.endTime}
+            · {formatDate(conflict.date)} {conflict.startTime}-{conflict.endTime}
           </li>
         ))}
       </ul>

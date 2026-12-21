@@ -34,7 +34,7 @@ export class ReportsController {
 
   @Get('revenue')
   @ApiOperation({
-    summary: 'Get revenue, utilization, peak-hour demand, and recent payments (Admin — UC-20)',
+    summary: 'Get revenue, utilization, peak-hour demand, and recent payments (Admin - UC-20)',
   })
   @ApiQuery({ name: 'fromDate', required: false, example: '2026-12-09' })
   @ApiQuery({ name: 'toDate', required: false, example: '2026-12-15' })
@@ -48,7 +48,7 @@ export class ReportsController {
 
   @Get('revenue/export')
   @ApiOperation({
-    summary: 'Export revenue and utilization report as CSV, Excel (.xlsx), or PDF (Admin — UC-20)',
+    summary: 'Export revenue and utilization report as CSV, Excel (.xlsx), or PDF (Admin - UC-20)',
   })
   @ApiProduces(
     'text/csv',

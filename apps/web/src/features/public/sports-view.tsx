@@ -60,7 +60,7 @@ export function SportsView() {
       ?.facilities.find((item) => item.tier === tier);
     return ['09:00', '18:00'].map((time) => {
       const price = court?.hours.find((hour) => hour.startTime === time)?.price;
-      return price ? formatVnd(price) : '–';
+      return price ? formatVnd(price) : '-';
     });
   }
 

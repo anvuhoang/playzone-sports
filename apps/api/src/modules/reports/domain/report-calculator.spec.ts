@@ -405,7 +405,7 @@ describe('report-calculator (UC-20)', () => {
     });
 
     it('transliterates Vietnamese text cleanly for PDF Helvetica font', () => {
-      expect(toPdfAscii('Nguyễn Đặng Phương Thảo — Hồ bơi 25 m')).toBe(
+      expect(toPdfAscii('Nguyễn Đặng Phương Thảo \u2014 Hồ bơi 25 m')).toBe(
         'Nguyen Dang Phuong Thao   Ho boi 25 m',
       );
     });

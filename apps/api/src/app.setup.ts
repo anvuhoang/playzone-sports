@@ -32,7 +32,7 @@ export function configureApp(app: INestApplication): void {
   const swaggerConfig = new DocumentBuilder()
     .setTitle('PlayZone Sports Complex API')
     .setDescription(
-      'REST API for PlayZone — Sports Field Management & Booking System (MSIS5723 Group 07)',
+      'REST API for PlayZone - Sports Field Management & Booking System (MSIS5723 Group 07)',
     )
     .setVersion('1.0.0')
     .addBearerAuth()

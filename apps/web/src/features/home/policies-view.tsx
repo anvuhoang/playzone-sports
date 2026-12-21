@@ -33,8 +33,8 @@ export function PoliciesView() {
           </nav>
           <div className="mt-5 border border-line bg-white p-4 text-sm">
             <h2 className="font-semibold">{t.pages.needHelp}</h2>
-            <p>Hotline 1900 0000</p>
-            <p>hello@playzone.example</p>
+            <p>Hotline 1900 6868</p>
+            <p>support@playzone.vn</p>
           </div>
         </aside>
         <div>
