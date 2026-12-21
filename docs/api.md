@@ -52,7 +52,7 @@ All HTTP exceptions, Zod validation failures, and unexpected runtime errors are 
 
 | Status                   | NestJS Exception        | When to Use in PlayZone                                                                                                             |
 | :----------------------- | :---------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
-| `200 OK` / `201 Created` | —                       | Standard read/update (`200`) or resource creation (`201`).                                                                          |
+| `200 OK` / `201 Created` | -                       | Standard read/update (`200`) or resource creation (`201`).                                                                          |
 | `400 Bad Request`        | `BadRequestException`   | Zod schema failure, invalid time range (`startTime >= endTime`), expired voucher, or policy violation (e.g., rescheduling `< 24h`). |
 | `401 Unauthorized`       | `UnauthorizedException` | Missing/expired Bearer JWT, invalid login credentials, or `LOCKED` user account.                                                    |
 | `403 Forbidden`          | `ForbiddenException`    | Authenticated user lacks required role (e.g., `MEMBER` calling `/staff-pos/*` or `/admin/*`).                                       |
@@ -115,9 +115,9 @@ lockSlot(@Body(new ZodValidationPipe(lockSlotSchema)) dto: LockSlotDto) {
 
 | Prefix                | Status                | Endpoints / Scope                                                                                                                                             |
 | :-------------------- | :-------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/api/v1/health`      | **Implemented**       | `GET /` — Verifies API uptime and PostgreSQL `SELECT 1` connectivity.                                                                                         |
+| `/api/v1/health`      | **Implemented**       | `GET /` - Verifies API uptime and PostgreSQL `SELECT 1` connectivity.                                                                                         |
 | `/api/v1/auth`        | **Implemented**       | `POST /register` (`UC-01`), `POST /login` (`UC-02`), `GET /me`, `PATCH /me`, `POST /change-password` (`UC-02`).                                               |
-| `/api/v1/payments`    | **Starter ready**     | `POST /payos/webhook` — Public HMAC-verified PayOS webhook confirming `DEPOSIT` / settlement payments; late or wrong-amount money is recorded, not confirmed. |
+| `/api/v1/payments`    | **Starter ready**     | `POST /payos/webhook` - Public HMAC-verified PayOS webhook confirming `DEPOSIT` / settlement payments; late or wrong-amount money is recorded, not confirmed. |
 | `/api/v1/facilities`  | **Starter ready**     | `GET /sports`, `GET /?sportSlug=...` (`UC-03`); `/admin/sports`, `/admin/courts`, `/admin/maintenance` (`UC-14`, `UC-15`, Admin only); pricing (`UC-16`).     |
 | `/api/v1/bookings`    | **Module scaffolded** | Availability grid (`UC-03`), slot lock & deposit confirm (`UC-04`), cancel (`UC-05`), reschedule (`UC-06`).                                                   |
 | `/api/v1/staff-pos`   | **Module scaffolded** | Walk-in booking (`UC-09`), check-in (`UC-10`), counter add-ons (`UC-11`), check-out & invoice (`UC-12`).                                                      |

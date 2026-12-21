@@ -181,7 +181,7 @@ export function LoyaltyAdminView() {
       header: t.loyaltyAdmin.valid,
       cell: (row) => (
         <span className="tabular-nums">
-          {formatShortDate(row.validFrom, locale)} – {formatShortDate(row.validTo, locale)}
+          {formatShortDate(row.validFrom, locale)} - {formatShortDate(row.validTo, locale)}
         </span>
       ),
     },

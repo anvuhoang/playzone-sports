@@ -126,7 +126,7 @@ export function RescheduleDialog({
               <fieldset key={`${segment.facilityId}-${segment.startTime}`} className="space-y-3">
                 {segments.length > 1 && (
                   <legend className="text-sm font-semibold">
-                    {names.court(segment.facilityName)}, {segment.startTime} – {segment.endTime}
+                    {names.court(segment.facilityName)}, {segment.startTime} - {segment.endTime}
                   </legend>
                 )}
                 <Select

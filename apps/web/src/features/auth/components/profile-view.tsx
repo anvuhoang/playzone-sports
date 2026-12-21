@@ -98,7 +98,7 @@ export function ProfileView() {
               defaultValue={preferredSport ?? ''}
               error={details.errors.preferredSport}
               options={[
-                { value: '', label: '—' },
+                { value: '', label: '-' },
                 ...SPORTS.map(([value, key]) => ({ value, label: t.sports[key] })),
                 // A value typed before this became a list stays selectable.
                 ...(preferredSport && !SPORTS.some(([value]) => value === preferredSport)

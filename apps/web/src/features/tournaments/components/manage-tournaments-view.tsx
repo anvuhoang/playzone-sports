@@ -49,7 +49,7 @@ export function ManageTournamentsView() {
           <DateRange {...row} />
           {row.startTime && (
             <p className="text-xs tabular-nums text-muted">
-              {row.startTime}–{row.endTime}
+              {row.startTime}-{row.endTime}
             </p>
           )}
         </>

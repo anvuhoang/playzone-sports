@@ -18,4 +18,4 @@
 - [ ] `pnpm test` and `pnpm build` pass locally
 - [ ] Status of my use cases updated in `docs/use-cases.md`
 - [ ] Concurrency-sensitive mutations (slot locking, booking, bulk-blocking) use `prisma.$transaction`
-- [ ] Screenshots attached (if UI changed — useful for Chapter 4 report!)
+- [ ] Screenshots attached (if UI changed - useful for Chapter 4 report!)

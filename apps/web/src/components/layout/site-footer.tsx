@@ -51,9 +51,9 @@ export function SiteFooter() {
             <p>
               {f.address}
               <br />
-              Hotline 1900 0000
+              Hotline 1900 6868
               <br />
-              hello@playzone.example
+              support@playzone.vn
               <br />
               {f.hours}
             </p>

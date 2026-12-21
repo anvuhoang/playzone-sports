@@ -54,8 +54,8 @@ const VIETNAMESE: Record<string, string> = {
   'Points multiplier cannot exceed 10': 'Hệ số điểm tối đa là 10',
   'Tier minimum points must strictly increase from tier to tier':
     'Mốc điểm phải tăng dần giữa các hạng hội viên',
-  'Voucher code must be 3–32 uppercase letters, digits, hyphens, or underscores':
-    'Mã voucher gồm 3–32 ký tự chữ hoa, số, gạch ngang hoặc gạch dưới',
+  'Voucher code must be 3-32 uppercase letters, digits, hyphens, or underscores':
+    'Mã voucher gồm 3-32 ký tự chữ hoa, số, gạch ngang hoặc gạch dưới',
   'Discount value must be a whole number': 'Giá trị giảm phải là số nguyên',
   'Discount value must be greater than 0': 'Giá trị giảm phải lớn hơn 0',
   'Percentage discount cannot exceed 100': 'Giảm theo phần trăm không được vượt quá 100%',

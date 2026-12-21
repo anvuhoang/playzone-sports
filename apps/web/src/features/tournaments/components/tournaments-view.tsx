@@ -102,7 +102,7 @@ export function TournamentsView() {
       ),
     },
     { header: t.events.date, cell: ({ tournament }) => <DateRange {...tournament} /> },
-    { header: t.events.team, cell: (registration) => registration.teamName ?? '–' },
+    { header: t.events.team, cell: (registration) => registration.teamName ?? '-' },
     {
       header: t.events.status,
       cell: (registration) => (

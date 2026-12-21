@@ -135,7 +135,7 @@ export function MyBookingsView() {
   );
 }
 
-/** "Badminton · Court 1" and "Tue 15/12, 19:00 – 20:00". */
+/** "Badminton · Court 1" and "Tue 15/12, 19:00 - 20:00". */
 function useSummaryText(booking: BookingView) {
   const names = useBookingNames();
   const slots = joinSlots(booking.slots);
@@ -144,7 +144,7 @@ function useSummaryText(booking: BookingView) {
   return {
     title: `${names.sport(booking.sport)} · ${courts.join(', ')}`,
     time: `${names.day(slots[0].date)}, ${[
-      ...new Set(slots.map((slot) => `${slot.startTime} – ${slot.endTime}`)),
+      ...new Set(slots.map((slot) => `${slot.startTime} - ${slot.endTime}`)),
     ].join(', ')}`,
   };
 }

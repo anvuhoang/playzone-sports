@@ -252,8 +252,8 @@ export function AdminDashboardView() {
   ];
 
   const subtitle = report
-    ? `${t.reports.updatedAt} ${formatVnTime(report.generatedAt)} · ${formatDateDdMmYyyy(report.filters.fromDate)} – ${formatDateDdMmYyyy(report.filters.toDate)}`
-    : `${formatDateDdMmYyyy(fromDate)} – ${formatDateDdMmYyyy(toDate)}`;
+    ? `${t.reports.updatedAt} ${formatVnTime(report.generatedAt)} · ${formatDateDdMmYyyy(report.filters.fromDate)} - ${formatDateDdMmYyyy(report.filters.toDate)}`
+    : `${formatDateDdMmYyyy(fromDate)} - ${formatDateDdMmYyyy(toDate)}`;
 
   const maxDailyRevenue = report
     ? Math.max(0, ...report.dailyRevenue.map((item) => Math.max(0, item.netRevenue)))

@@ -111,7 +111,7 @@ export function FacilitiesAdminView() {
       header: t.courts.hours,
       cell: (court) => (
         <span className="whitespace-nowrap tabular-nums">
-          {court.openTime}–{court.closeTime}
+          {court.openTime}-{court.closeTime}
         </span>
       ),
     },
@@ -176,7 +176,7 @@ export function FacilitiesAdminView() {
       header: t.courts.hours,
       cell: (block) => (
         <span className="whitespace-nowrap tabular-nums">
-          {block.startTime}–{block.endTime}
+          {block.startTime}-{block.endTime}
         </span>
       ),
     },
